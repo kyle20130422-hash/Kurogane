@@ -1,0 +1,88 @@
+name: Godot Windows Test Build
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "game/**"
+      - ".github/workflows/godot-windows-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-test-build:
+    name: Import, smoke-check and export Windows
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install Godot Standard and export templates
+        uses: chickensoft-games/setup-godot@669df51f7f4c210f0b1d58fde5dd0a1b0f031c63 # v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Verify engine version
+        shell: pwsh
+        run: |
+          $version = godot --version
+          Write-Host "Godot: $version"
+          if ($version -notmatch "^4\.8") {
+            throw "Expected Godot 4.8 Standard; received $version"
+          }
+
+      - name: Import and parse project
+        shell: pwsh
+        run: |
+          godot --headless --path game --editor --quit
+          if ($LASTEXITCODE -ne 0) {
+            throw "Godot project import/editor validation failed."
+          }
+
+      - name: Smoke-test main scene
+        shell: pwsh
+        run: |
+          godot --headless --path game --quit-after 3
+          if ($LASTEXITCODE -ne 0) {
+            throw "The main scene failed to start in headless mode."
+          }
+
+      - name: Export Windows x64 test build
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "game/builds/windows" | Out-Null
+          godot --headless --path game --export-release "Windows Desktop" "builds/windows/Kurogane.exe"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Windows export failed."
+          }
+          if (-not (Test-Path "game/builds/windows/Kurogane.exe")) {
+            throw "Kurogane.exe was not produced."
+          }
+          if (-not (Test-Path "game/builds/windows/Kurogane.pck")) {
+            throw "Kurogane.pck was not produced."
+          }
+          @"
+          KUROGANE - Windows x64 automated test build
+          Engine: Godot 4.8 Standard
+          This artifact confirms project import, main-scene smoke test and Windows export.
+          It is an early development build, not a finished game or Steam release.
+          Launch Kurogane.exe. Report visual, control, audio or gameplay problems.
+          "@ | Set-Content -Encoding UTF8 "game/builds/windows/TEST-BUILD-NOTES.txt"
+
+      - name: Upload Windows test build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: KUROGANE-Windows-x64-${{ github.sha }}
+          path: game/builds/windows/
+          if-no-files-found: error
+          retention-days: 7
