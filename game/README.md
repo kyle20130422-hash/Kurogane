@@ -7,12 +7,11 @@ This is the native production project for the planned Steam release.
 - First target: Windows x64.
 - Main scene: \`scenes/main.tscn\`.
 
-## Open
+## Who needs to open Godot?
 
-1. Download and extract Godot 4.8 Standard (not the .NET edition).
-2. Open Godot Project Manager.
-3. Select **Import** and choose this folder's \`project.godot\`.
-4. Open and run the project.
+The creator does **not** need to install Godot, learn GDScript or open this project in the editor. The assistant handles project files, scripts, scenes, settings, imports and build preparation. The creator only needs to review design decisions and run a packaged Windows test build when one is provided.
+
+The steps below are optional for contributors who specifically want to inspect the project in the editor: download Godot 4.8 Standard (not the .NET edition), import this folder's project file in Godot Project Manager, then run the main scene.
 
 The current scene is only a boot scaffold. It does not yet contain the player, world map or combat systems. The root-level \`index.html\` is a separate browser prototype retained for quick reference.
 

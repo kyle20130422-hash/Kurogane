@@ -15,6 +15,17 @@ The repository now has two separate targets:
 
 This avoids wrapping a browser application as the final desktop product and gives the project native 2D scene, animation, input, audio, resource and export workflows.
 
+### 1.1 Production responsibility and user workflow
+
+The creator is not expected to operate Godot or write GDScript. The assistant owns the technical production workflow:
+
+- Create and maintain scenes, scripts, resources, input maps, project settings and asset imports.
+- Keep changes version-controlled in this repository and document meaningful architecture decisions.
+- Run headless validation, automated tests and Windows exports whenever the available local or CI environment supports them. A build is only called tested when an actual successful run or test result exists.
+- Deliver exported Windows test builds with simple launch instructions when a test is needed.
+
+The creator's routine involvement is limited to design decisions, reviewing the result and running a packaged test build to report gameplay or visual issues. Do not ask the creator to manually edit GDScript, scene files, import settings or export presets. A local-machine or Steam-account check may occasionally require a specific action, but explain why and keep it separate from routine development.
+
 ## 2. Engine baseline
 
 Use **Godot 4.8 Standard (GDScript)** for the initial production project.

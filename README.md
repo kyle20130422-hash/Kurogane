@@ -19,7 +19,9 @@ The native production project is in \`game/\`.
 
 - Engine baseline: Godot 4.8 Standard (GDScript).
 - First release platform: Windows x64.
-- Current state: project scaffold / boot scene only; player, exploration, combat and rooms still need to be ported and built in Godot.
+- Current state: project scaffold / boot scene only; player, exploration, combat and rooms still need to be built.
+- **You do not need to install Godot, learn GDScript, or operate the editor.** The assistant handles scene creation, scripting, configuration, asset integration and build preparation.
+- Your part is limited to design feedback and, when a Windows test build is provided, launching that game build and reporting what you observe. You do not need to edit project files.
 - Open \`game/project.godot\` in Godot 4.8 to inspect the production project.
 
 The eventual Windows release will be a normal game folder containing \`Kurogane.exe\`, game data and required resources. It does not need to be a single-file executable.
@@ -60,7 +62,7 @@ The supplied protagonist reference remains authoritative: straw hat, expressionl
 
 ## Steam release direction
 
-The final release is a complete native Godot game for Steam, beginning with Windows x64. Controller support, persistent saves, Steam Cloud, store artwork, screenshots, trailer, content disclosures, Steam depot packaging and a Steam-client installation/play test are all release requirements. See [STEAM_RELEASE_PLAN.md](STEAM_RELEASE_PLAN.md).
+The final release is a complete native Godot game for Steam, beginning with Windows x64. Godot is the development tool, not something the creator is expected to learn or operate. Controller support, persistent saves, Steam Cloud, store artwork, screenshots, trailer, content disclosures, Steam depot packaging and a Steam-client installation/play test are all release requirements. See [STEAM_RELEASE_PLAN.md](STEAM_RELEASE_PLAN.md).
 
 ## Next production milestone
 
