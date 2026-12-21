@@ -369,7 +369,7 @@ function bindInput(){
   renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
   document.addEventListener('mousemove',e=>{
     if(document.pointerLockElement===renderer.domElement&&running&&!ended){
-      cameraYaw-=e.movementX*.00235;
+      cameraYaw+=e.movementX*.00235;
       cameraPitch=THREE.MathUtils.clamp(cameraPitch+e.movementY*.0017,-.12,.72);
     }
   });
@@ -430,8 +430,8 @@ function dodge(){
   if(!running||ended||dodgeTimer>0||stamina<24)return;
   stamina-=24; dodgeTimer=.42; dodgeInvulnerable=.31;
   let dir=new THREE.Vector3();
-  const forward=new THREE.Vector3(Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
-  const right=new THREE.Vector3(Math.cos(cameraYaw),0,Math.sin(cameraYaw));
+  const forward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+  const right=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
   if(keys.KeyW)dir.add(forward);
   if(keys.KeyS)dir.sub(forward);
   if(keys.KeyA)dir.sub(right);
@@ -511,8 +511,8 @@ function updatePlayer(dt){
     if(attackTimer===0)player.hitApplied=false;
   }else player.hitApplied=false;
 
-  const forward=new THREE.Vector3(Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
-  const right=new THREE.Vector3(Math.cos(cameraYaw),0,Math.sin(cameraYaw));
+  const forward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+  const right=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
   let move=new THREE.Vector3();
   if(keys.KeyW||keys.ArrowUp)move.add(forward);
   if(keys.KeyS||keys.ArrowDown)move.sub(forward);
