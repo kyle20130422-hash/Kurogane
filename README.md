@@ -26,6 +26,8 @@ The native production project is in \`game/\`.
 
 The eventual Windows release will be a normal game folder containing \`Kurogane.exe\`, game data and required resources. It does not need to be a single-file executable.
 
+A Windows test build is prepared by GitHub Actions using the pinned Godot Standard version. You do not need to install or operate Godot; download and run the build artifact only when gameplay review is requested.
+
 ## Visual development
 
 The creator does not need to draw the game. The assistant is responsible for original visual design and asset production, using the supplied protagonist reference as the visual lock.
@@ -44,13 +46,14 @@ These documents are the current source of truth. When an older chat decision con
 |---|---|
 | [DESIGN_BIBLE.md](DESIGN_BIBLE.md) | Project vision, canon, regions and design index |
 | [WORLD_ATLAS.md](WORLD_ATLAS.md) | World topology, room IDs, exits, shortcuts and detailed terrain |
-| [STORY_AND_FACTIONS.md](STORY_AND_FACTIONS.md) | History, Chaos, gods, demons, humans, protagonist and story |
+| [STORY_AND_FACTIONS.md](STORY_AND_FACTIONS.md) | History, Chaos, major factions, protagonist and story |
+| [MINOR_FACTIONS_AND_CIVILIZATIONS.md](MINOR_FACTIONS_AND_CIVILIZATIONS.md) | Ten local communities, species, guilds and side-story links |
 | [BOSSES_AND_ENCOUNTERS.md](BOSSES_AND_ENCOUNTERS.md) | Boss roster, attacks, difficulty, purification and folklore references |
 | [GAMEPLAY_AND_PROGRESSION.md](GAMEPLAY_AND_PROGRESSION.md) | Combat, traversal abilities, map gates, save points and rules |
 | [ART_DIRECTION.md](ART_DIRECTION.md) | Character design lock, animation and environment art requirements |
 | [ART_PRODUCTION_PIPELINE.md](ART_PRODUCTION_PIPELINE.md) | Assistant-led concept, sprite and environment asset process |
 | [ART_ASSET_REGISTER.md](ART_ASSET_REGISTER.md) | Asset status, provenance, approval and Steam AI-content tracking |
-| [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) | Godot architecture, project layout, saves, input and Steam integration boundary |
+| [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) | Godot architecture, faction state, remote Windows build and Steam integration boundary |
 | [STEAM_RELEASE_PLAN.md](STEAM_RELEASE_PLAN.md) | Windows build, Steamworks, content survey, store page and release gates |
 | [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) | Production phases and acceptance criteria |
 
