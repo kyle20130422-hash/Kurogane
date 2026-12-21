@@ -1,35 +1,42 @@
 # KUROGANE — 黒鉄
 
-A browser-based **2D side-scrolling action-adventure / Metroidvania** set in an original East Asian dark-fantasy world.
+An original **2D side-scrolling action-adventure / Metroidvania** set in an East Asian dark-fantasy world. The final product target is a native Windows game distributed on **Steam**.
 
 The player is a masked wandering samurai who travels through a world caught between gods and demons. A sentient, purely malevolent Chaos has infected both sides. The goal is to cleanse the hosts and remove Chaos, restoring the world's former unstable balance rather than creating a simple peace.
 
-## Play
+## Current builds
 
-The current playable prototype is a static Canvas 2D page with no build step or external runtime dependency.
+### Browser prototype
+The root \`index.html\` is a quick Canvas 2D prototype for trying movement and combat ideas.
 
 - **GitHub Pages:** Open **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/ (root)**, then save.
-- **Local:** Serve the repository folder over HTTP:
+- **Local:** Run \`py -m http.server 8080\` in the repository folder and open http://localhost:8080.
 
-  \`\`\`powershell
-  py -m http.server 8080
-  \`\`\`
+The browser prototype is not the final Steam build.
 
-  Then open http://localhost:8080 in a modern browser.
+### Godot production project
+The native production project is in \`game/\`.
 
-## Current prototype
+- Engine baseline: Godot 4.8 Standard (GDScript).
+- First release platform: Windows x64.
+- Current state: project scaffold / boot scene only; player, exploration, combat and rooms still need to be ported and built in Godot.
+- Open \`game/project.godot\` in Godot 4.8 to inspect the production project.
 
-- 2D side-scrolling movement and camera.
-- Katana combo, jump, dash, timed parry and spirit-based healing.
-- A roaming swordsman and an early multi-pattern boss encounter.
-- Procedurally drawn placeholder characters, environment and effects.
-- Responsive layout with touch controls.
+The eventual Windows release will be a normal game folder containing \`Kurogane.exe\`, game data and required resources. It does not need to be a single-file executable.
 
-The prototype is a gameplay placeholder. The world is now being redesigned as a connected Metroidvania map; the final protagonist, bosses and environment art will use original artwork supplied by the project creator.
+## Visual development
+
+The creator does not need to draw the game. The assistant is responsible for original visual design and asset production, using the supplied protagonist reference as the visual lock.
+
+The first Sakuracho moodboard is stored at [art/concepts/sakuracho-moodboard.webp](art/concepts/sakuracho-moodboard.webp). It is a concept reference, not a finished in-game background or sprite sheet.
+
+![Sakuracho visual concept](art/concepts/sakuracho-moodboard.webp)
+
+All final assets must be original, checked for quality and provenance, and recorded in the art asset register. If AI-generated content is included in the shipped game, it must be accurately disclosed in Steamworks' generative-AI Content Survey.
 
 ## Canonical design documents
 
-These documents are the current source of truth for planning. When older chat decisions conflict with these files, update the documents deliberately before changing the game.
+These documents are the current source of truth. When an older chat decision conflicts with these files, update the documents deliberately before changing the game.
 
 | Document | Purpose |
 |---|---|
@@ -38,15 +45,22 @@ These documents are the current source of truth for planning. When older chat de
 | [STORY_AND_FACTIONS.md](STORY_AND_FACTIONS.md) | History, Chaos, gods, demons, humans, protagonist and story |
 | [BOSSES_AND_ENCOUNTERS.md](BOSSES_AND_ENCOUNTERS.md) | Boss roster, attacks, difficulty, purification and folklore references |
 | [GAMEPLAY_AND_PROGRESSION.md](GAMEPLAY_AND_PROGRESSION.md) | Combat, traversal abilities, map gates, save points and rules |
-| [ART_DIRECTION.md](ART_DIRECTION.md) | Protagonist reference, sprite requirements, scene layers and palettes |
+| [ART_DIRECTION.md](ART_DIRECTION.md) | Character design lock, animation and environment art requirements |
+| [ART_PRODUCTION_PIPELINE.md](ART_PRODUCTION_PIPELINE.md) | Assistant-led concept, sprite and environment asset process |
+| [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) | Godot architecture, project layout, saves, input and Steam integration boundary |
+| [STEAM_RELEASE_PLAN.md](STEAM_RELEASE_PLAN.md) | Windows build, Steamworks, content survey, store page and release gates |
 | [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) | Production phases and acceptance criteria |
 
-## Art ownership and style
+## Art style and ownership
 
-The creator is drawing the protagonist and environment art. The art guide preserves the supplied straw-hat, white-mask, navy-clothing samurai design. Do not replace it with generated or unrelated character art without approval.
+The style target is an original hand-painted Japanese / East Asian dark-fantasy action game. Hollow Knight and Nine Sols are broad genre and atmosphere references only; no existing game's characters, maps, UI or art assets are to be copied.
 
-The style target is an original hand-drawn Japanese / East Asian dark-fantasy action game. Hollow Knight and Nine Sols are broad genre and atmosphere references only; no existing game's characters, maps, UI or art assets are to be copied.
+The supplied protagonist reference remains authoritative: straw hat, expressionless white mask, navy kimono with red trim, torn brown travel scarf, black hakama, leg wraps, sandals, single katana and waist pouch. Do not replace this silhouette with heavy armour or a different weapon.
 
-## Next production step
+## Steam release direction
 
-Build a room-based world-map blockout from WORLD_ATLAS.md, then integrate the creator's first protagonist sprite sheet and complete the 落櫻鎮垂直切片.
+The final release is a complete native Godot game for Steam, beginning with Windows x64. Controller support, persistent saves, Steam Cloud, store artwork, screenshots, trailer, content disclosures, Steam depot packaging and a Steam-client installation/play test are all release requirements. See [STEAM_RELEASE_PLAN.md](STEAM_RELEASE_PLAN.md).
+
+## Next production milestone
+
+Build the first Godot vertical slice in Sakuracho: the final protagonist sprite set, a connected room route, one normal enemy, the Dragon-Lion Boss, a save shrine and a working Windows test export.
