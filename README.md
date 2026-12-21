@@ -40,3 +40,9 @@ The page imports Three.js r170 from jsDelivr, so an internet connection is requi
 ## Current scope
 
 This is the first playable prototype. Character meshes and animation are procedural placeholders; there is currently one arena and one boss. Imported character models, polished animation, audio, additional attacks and more stages can be added in later iterations.
+
+## Combat and character update
+
+The current prototype also includes a more detailed procedural samurai silhouette with layered lamellar chest and shoulder armor, hanging skirt plates, articulated elbows, and a curved katana blade. Player attacks use a three-part chamber / strike / recovery animation for the three-hit combo, with a visible slash arc, impact sparks, and camera feedback on hits. The boss weapon arm also has an elbow follow-through.
+
+These are still procedural meshes and procedural animation, not imported motion-capture or hand-authored character assets.
