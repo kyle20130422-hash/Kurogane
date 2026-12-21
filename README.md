@@ -47,6 +47,7 @@ These documents are the current source of truth. When an older chat decision con
 | [GAMEPLAY_AND_PROGRESSION.md](GAMEPLAY_AND_PROGRESSION.md) | Combat, traversal abilities, map gates, save points and rules |
 | [ART_DIRECTION.md](ART_DIRECTION.md) | Character design lock, animation and environment art requirements |
 | [ART_PRODUCTION_PIPELINE.md](ART_PRODUCTION_PIPELINE.md) | Assistant-led concept, sprite and environment asset process |
+| [ART_ASSET_REGISTER.md](ART_ASSET_REGISTER.md) | Asset status, provenance, approval and Steam AI-content tracking |
 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) | Godot architecture, project layout, saves, input and Steam integration boundary |
 | [STEAM_RELEASE_PLAN.md](STEAM_RELEASE_PLAN.md) | Windows build, Steamworks, content survey, store page and release gates |
 | [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) | Production phases and acceptance criteria |
