@@ -110,13 +110,16 @@ const centerMessage = document.getElementById('centerMessage');
 const notice = document.getElementById('notice');
 
 let scene, camera, renderer, clock;
-let player, boss, arenaRing, petals;
+let player, boss, arenaRing, bossWarningRing, petals;
 let running = false, ended = false;
 let cameraYaw = 0, cameraPitch = 0.27;
 let playerHp = 100, stamina = 100, bossHp = 360;
 let attackTimer = 0, attackCooldown = 0, attackStep = 0, comboWindow = 0;
 let dodgeTimer = 0, dodgeInvulnerable = 0, guardHeld = false, guardStart = 0;
 let bossState = 'approach', bossTimer = 1.3, bossAttackDone = false, bossStagger = 0;
+let bossAttackType = 'slash', bossAttackHits = 0, bossLungeRemaining = 0;
+const bossAttackTarget = new THREE.Vector3();
+const bossLungeDirection = new THREE.Vector3();
 let messageTimer = 0, hitFlash = 0, gameTime = 0;
 let cameraShakeTimer = 0;
 const impactEffects=[];
@@ -396,6 +399,10 @@ function createFighters(){
   const auraMat=new THREE.MeshBasicMaterial({color:0x9d222b,transparent:true,opacity:.2,side:THREE.DoubleSide});
   arenaRing=addMesh(scene,new THREE.RingGeometry(1.2,1.5,48),auraMat,0,.025,-6.2,false);
   arenaRing.rotation.x=-Math.PI/2;
+  const warningMat=new THREE.MeshBasicMaterial({color:0xff623f,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false});
+  bossWarningRing=addMesh(scene,new THREE.RingGeometry(1.28,1.48,64),warningMat,0,.045,-6.2,false);
+  bossWarningRing.rotation.x=-Math.PI/2;
+  bossWarningRing.visible=false;
 }
 function init(){
   try{
@@ -466,6 +473,11 @@ function bindInput(){
 function startGame(){
   resetGame();
   running=true; ended=false;
+  document.querySelector('.kicker').textContent='A DUEL BENEATH THE FALLING BLOSSOMS';
+  document.querySelector('h1').textContent='KUROGANE';
+  document.querySelector('.kanji').textContent='黒 鉄';
+  document.getElementById('introText').innerHTML='夜櫻落盡之前，斬下鬼甲將軍。<br>觀察他的起手式，在刀光落下前格擋或閃避。';
+  startButton.textContent='拔 刀 入 陣';
   overlay.classList.add('hidden'); hud.classList.add('visible');
   renderer.domElement.requestPointerLock?.();
   showCenter('拔刀');
@@ -477,6 +489,9 @@ function resetGame(){
   attackTimer=0; attackCooldown=0; attackStep=0; comboWindow=0;
   dodgeTimer=0; dodgeInvulnerable=0; guardHeld=false; guardStart=0;
   bossState='approach'; bossTimer=1.3; bossAttackDone=false; bossStagger=0;
+  bossAttackType='slash'; bossAttackHits=0; bossLungeRemaining=0;
+  if(bossWarningRing)bossWarningRing.visible=false;
+  if(arenaRing)arenaRing.material.opacity=.2;
   cameraYaw=0; cameraPitch=.27;
   updateHud();
 }
@@ -556,9 +571,14 @@ function damagePlayer(amount){
   if(guardHeld&&stamina>0){
     const parry=gameTime-guardStart<.27;
     if(parry){
-      bossState='stagger'; bossStagger=.9; bossTimer=.9;
-      stamina=Math.min(100,stamina+13);
-      showCenter('彈 刀');
+      bossState='stagger'; bossStagger=1.05; bossTimer=1.05;
+      bossAttackHits=0; bossLungeRemaining=0;
+      if(bossWarningRing)bossWarningRing.visible=false;
+      if(arenaRing)arenaRing.material.opacity=.2;
+      stamina=Math.min(100,stamina+18);
+      cameraShakeTimer=.12;
+      spawnImpact(boss.root.position.clone().add(new THREE.Vector3(0,1.45,0)));
+      showCenter('完 美 彈 刀');
       return;
     }
     stamina=Math.max(0,stamina-amount*.9);
@@ -577,6 +597,9 @@ function damageBoss(amount){
   cameraShakeTimer=.18;
   spawnImpact(boss.root.position.clone().add(new THREE.Vector3(0,1.35,0)));
   bossState='stagger'; bossStagger=bossHp<180?.42:.32; bossTimer=bossStagger;
+  bossAttackHits=0; bossLungeRemaining=0;
+  if(bossWarningRing)bossWarningRing.visible=false;
+  if(arenaRing)arenaRing.material.opacity=.2;
   showCenter('命 中');
   if(bossHp<=0)finish(true);
 }
@@ -598,7 +621,7 @@ function updateHud(){
   bossFill.style.width=(bossHp/360*100)+'%';
   hpText.textContent=Math.ceil(playerHp)+' / 100';
   stText.textContent=Math.ceil(stamina)+' / 100';
-  bossPhase.textContent=bossHp<180?'第二階段 · ENRAGED FORM':'第一階段 · FIRST FORM';
+  bossPhase.textContent=bossHp<180?'第二階段 · 鬼神盛怒':'第一階段 · 鬼甲將軍';
 }
 function updatePlayer(dt){
   attackCooldown=Math.max(0,attackCooldown-dt);
@@ -713,52 +736,170 @@ function updatePlayer(dt){
   if(dodgeTimer>0)player.rig.rotation.z=Math.sin((.42-dodgeTimer)/.42*Math.PI)*.25;
   else player.rig.rotation.z=THREE.MathUtils.damp(player.rig.rotation.z,0,9,dt);
 }
+function beginBossTelegraph(){
+  const enraged=bossHp<180;
+  const roll=Math.random();
+  if(enraged){
+    bossAttackType=roll<.32?'rush':roll<.62?'slam':'combo';
+  }else{
+    bossAttackType=roll<.42?'rush':'slash';
+  }
+  bossAttackHits=0;
+  bossAttackDone=false;
+  bossAttackTarget.copy(player.root.position);
+  bossLungeDirection.copy(bossAttackTarget).sub(boss.root.position).setY(0).normalize();
+  const telegraphTime=bossAttackType==='slam'?1.12:bossAttackType==='rush'?.92:bossAttackType==='combo'?.78:.82;
+  bossTimer=telegraphTime;
+  bossState='telegraph';
+  if(bossAttackType==='rush')showCenter('突 刺');
+  else if(bossAttackType==='slam')showCenter('重 斬');
+  else if(bossAttackType==='combo')showCenter('連 斬');
+  else showCenter('斬 擊');
+  if(bossWarningRing){
+    bossWarningRing.visible=bossAttackType==='slam';
+    bossWarningRing.position.set(boss.root.position.x,.045,boss.root.position.z);
+    bossWarningRing.scale.setScalar(3.05);
+    bossWarningRing.material.opacity=.42;
+  }
+}
 function updateBoss(dt){
   if(bossHp<=0)return;
   const toPlayer=tmpV.copy(player.root.position).sub(boss.root.position); toPlayer.y=0;
   const dist=toPlayer.length();
-  if(dist>.001)boss.root.rotation.y=Math.atan2(toPlayer.x,toPlayer.z);
+  if(dist>.001&&bossState!=='attack')boss.root.rotation.y=Math.atan2(toPlayer.x,toPlayer.z);
+
   if(bossState==='stagger'){
-    bossStagger-=dt; boss.rig.rotation.x=-.16; boss.rightArm.rotation.z=.35; boss.rightForearm.rotation.z=.42;
-    if(bossStagger<=0){bossState='approach';bossTimer=bossHp<180?.72:1.05;boss.rig.rotation.x=0; boss.rightArm.rotation.z=0; boss.rightForearm.rotation.z=0;}
+    bossStagger-=dt;
+    boss.rig.rotation.x=-.16;
+    boss.rightArm.rotation.z=.35;
+    boss.rightForearm.rotation.z=.42;
+    if(bossStagger<=0){
+      bossState='approach'; bossTimer=bossHp<180?.72:1.05;
+      boss.rig.rotation.x=0; boss.rightArm.rotation.z=0; boss.rightForearm.rotation.z=0;
+    }
   }else if(bossState==='approach'){
-    boss.rig.rotation.x=0;
-    if(dist>2.45){
+    boss.rig.rotation.x=THREE.MathUtils.damp(boss.rig.rotation.x,0,5,dt);
+    if(dist>3.05){
       const move=toPlayer.normalize();
-      boss.root.position.addScaledVector(move,(bossHp<180?2.5:1.8)*dt);
+      boss.root.position.addScaledVector(move,(bossHp<180?2.85:2.0)*dt);
     }else{
       bossTimer-=dt;
-      if(bossTimer<=0){bossState='telegraph';bossTimer=bossHp<180?.58:.86;bossAttackDone=false;showCenter('危 險');}
+      if(bossTimer<=0)beginBossTelegraph();
     }
   }else if(bossState==='telegraph'){
     bossTimer-=dt;
-    boss.rig.rotation.x=-.12-Math.sin(gameTime*18)*.055;
-    arenaRing.material.opacity=.26+Math.sin(gameTime*17)*.14;
-    if(bossTimer<=0){bossState='attack';bossTimer=bossHp<180?.52:.62;bossAttackDone=false;}
-  }else if(bossState==='attack'){
-    bossTimer-=dt;
-    boss.rig.rotation.x=.2+Math.sin((.62-bossTimer)*8)*.12;
-    boss.rightArm.rotation.z=-1.05+Math.sin((.62-bossTimer)*5)*.15;
-    boss.rightForearm.rotation.z=-0.78+Math.sin((.62-bossTimer)*7)*.12;
-    if(!bossAttackDone&&bossTimer<(bossHp<180?.31:.36)){
-      bossAttackDone=true;
-      const current=tmpV.copy(player.root.position).sub(boss.root.position); current.y=0;
-      const d=current.length();
-      if(d<3.35)damagePlayer(bossHp<180?27:21);
-      // A second, wider phase-two sweep
-      if(bossHp<180&&d<4.1&&playerHp>0&&dodgeInvulnerable<=0&& !guardHeld)damagePlayer(9);
+    const progress=1-THREE.MathUtils.clamp(bossTimer/(bossAttackType==='slam'?1.12:bossAttackType==='rush'?.92:bossAttackType==='combo'?.78:.82),0,1);
+    boss.rig.rotation.x=bossAttackType==='rush'?.28+progress*.12:bossAttackType==='slam'?-.22-progress*.12:-.1;
+    if(bossAttackType==='rush'){
+      boss.rightArm.rotation.z=.7+Math.sin(gameTime*15)*.04;
+      boss.rightForearm.rotation.z=-.42;
+      bossWarningRing.visible=false;
+    }else if(bossAttackType==='slam'){
+      boss.rightArm.rotation.z=-1.05-progress*.25;
+      boss.rightForearm.rotation.z=-.55-progress*.18;
+      bossWarningRing.visible=true;
+      bossWarningRing.position.x=boss.root.position.x;
+      bossWarningRing.position.z=boss.root.position.z;
+      bossWarningRing.material.opacity=.24+Math.sin(gameTime*16)*.18;
+      bossWarningRing.scale.setScalar(2.85+progress*.22);
+    }else if(bossAttackType==='combo'){
+      boss.rightArm.rotation.z=-.82+Math.sin(gameTime*12)*.06;
+      boss.rightForearm.rotation.z=-.42;
+      bossWarningRing.visible=false;
+    }else{
+      boss.rightArm.rotation.z=-.72;
+      boss.rightForearm.rotation.z=-.3;
+      bossWarningRing.visible=false;
     }
-    if(bossTimer<=0){bossState='recover';bossTimer=bossHp<180?.55:.82;boss.rightArm.rotation.z=0;boss.rightForearm.rotation.z=0;}
+    arenaRing.material.opacity=.3+Math.sin(gameTime*13)*.1;
+    if(bossTimer<=0){
+      bossState='attack';
+      bossAttackHits=0;
+      if(bossAttackType==='rush'){bossTimer=.54;bossLungeRemaining=.46;}
+      else if(bossAttackType==='slam'){bossTimer=.62;bossLungeRemaining=0;}
+      else if(bossAttackType==='combo'){bossTimer=.96;bossLungeRemaining=0;}
+      else{bossTimer=.58;bossLungeRemaining=0;}
+    }
+  }else if(bossState==='attack'){
+    const beforeTimer=bossTimer;
+    bossTimer-=dt;
+    const elapsed=(bossAttackType==='rush'?.54:bossAttackType==='slam'?.62:bossAttackType==='combo'?.96:.58)-bossTimer;
+
+    if(bossAttackType==='rush'){
+      boss.rig.rotation.x=THREE.MathUtils.damp(boss.rig.rotation.x,.08,8,dt);
+      boss.rightArm.rotation.z=-.85;
+      boss.rightForearm.rotation.z=-.68;
+      if(bossLungeRemaining>0){
+        const before=boss.root.position.clone();
+        const step=Math.min(bossLungeRemaining,dt);
+        boss.root.position.addScaledVector(bossLungeDirection,13.5*step);
+        bossLungeRemaining-=step;
+        const beforeDistance=before.distanceTo(player.root.position);
+        const afterDistance=boss.root.position.distanceTo(player.root.position);
+        if(!bossAttackDone&&Math.min(beforeDistance,afterDistance)<2.75){
+          bossAttackDone=true;
+          damagePlayer(bossHp<180?29:23);
+        }
+        const radius=Math.hypot(boss.root.position.x,boss.root.position.z);
+        if(radius>14.4){boss.root.position.x*=14.4/radius;boss.root.position.z*=14.4/radius;}
+      }
+      if(!bossAttackDone&&elapsed>.27){
+        bossAttackDone=true;
+        if(boss.root.position.distanceTo(player.root.position)<2.8)damagePlayer(bossHp<180?29:23);
+      }
+    }else if(bossAttackType==='slam'){
+      boss.rig.rotation.x=.18+Math.sin(elapsed*8)*.05;
+      boss.rightArm.rotation.z=THREE.MathUtils.lerp(-1.1,.9,THREE.MathUtils.clamp(elapsed/.34,0,1));
+      boss.rightForearm.rotation.z=THREE.MathUtils.lerp(-.7,.75,THREE.MathUtils.clamp(elapsed/.34,0,1));
+      if(!bossAttackDone&&bossTimer<.31){
+        bossAttackDone=true;
+        bossWarningRing.visible=false;
+        const d=boss.root.position.distanceTo(player.root.position);
+        if(d<4.55)damagePlayer(bossHp<180?34:29);
+        cameraShakeTimer=.24;
+        spawnImpact(boss.root.position.clone().add(new THREE.Vector3(0,.2,0)));
+      }
+    }else if(bossAttackType==='combo'){
+      boss.rightArm.rotation.z=-.9+Math.sin(elapsed*13)*.55;
+      boss.rightForearm.rotation.z=-.55+Math.sin(elapsed*13+1)*.5;
+      if(bossAttackHits===0&&bossTimer<.67){
+        bossAttackHits=1;
+        if(boss.root.position.distanceTo(player.root.position)<3.65)damagePlayer(bossHp<180?18:15);
+      }
+      if(bossAttackHits===1&&bossTimer<.27){
+        bossAttackHits=2;
+        if(boss.root.position.distanceTo(player.root.position)<3.85&&playerHp>0)damagePlayer(bossHp<180?22:18);
+      }
+    }else{
+      boss.rig.rotation.x=.2+Math.sin(elapsed*8)*.12;
+      boss.rightArm.rotation.z=-1.05+Math.sin(elapsed*10)*.15;
+      boss.rightForearm.rotation.z=-.78+Math.sin(elapsed*12)*.12;
+      if(!bossAttackDone&&bossTimer<.32){
+        bossAttackDone=true;
+        const toTarget=tmpV.copy(player.root.position).sub(boss.root.position); toTarget.y=0;
+        const facing=new THREE.Vector3(Math.sin(boss.root.rotation.y),0,Math.cos(boss.root.rotation.y));
+        if(toTarget.length()<3.75&&facing.dot(toTarget.normalize())>.05)damagePlayer(bossHp<180?27:21);
+      }
+    }
+
+    if(bossTimer<=0){
+      bossState='recover';
+      bossTimer=bossAttackType==='slam'?.98:bossAttackType==='rush'?.82:bossAttackType==='combo'?.72:.78;
+      boss.rightArm.rotation.z=0; boss.rightForearm.rotation.z=0;
+      boss.rig.rotation.x=0; bossWarningRing.visible=false;
+      arenaRing.material.opacity=.2;
+    }
   }else if(bossState==='recover'){
-    bossTimer-=dt; boss.rig.rotation.x=THREE.MathUtils.damp(boss.rig.rotation.x,0,6,dt);
-    if(bossTimer<=0){bossState='approach';bossTimer=bossHp<180?.38:.7;}
+    bossTimer-=dt;
+    boss.rig.rotation.x=THREE.MathUtils.damp(boss.rig.rotation.x,0,6,dt);
+    boss.rightArm.rotation.z=THREE.MathUtils.damp(boss.rightArm.rotation.z,0,8,dt);
+    boss.rightForearm.rotation.z=THREE.MathUtils.damp(boss.rightForearm.rotation.z,0,8,dt);
+    if(bossTimer<=0){bossState='approach';bossTimer=bossHp<180?.35:.65;}
   }
   arenaRing.position.x=boss.root.position.x;
   arenaRing.position.z=boss.root.position.z;
-  const rage=bossHp<180?1.22:1;
-  boss.rig.scale.setScalar(1);
-  boss.leftLeg.rotation.x=Math.sin(gameTime*2)*.025;
-  boss.rightLeg.rotation.x=-Math.sin(gameTime*2)*.025;
+  boss.leftLeg.rotation.x=Math.sin(gameTime*(bossHp<180?4:2))*0.035;
+  boss.rightLeg.rotation.x=-Math.sin(gameTime*(bossHp<180?4:2))*0.035;
 }
 function updateCamera(dt){
   if(!camera||!player)return;
