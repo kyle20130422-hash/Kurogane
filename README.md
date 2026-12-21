@@ -46,3 +46,7 @@ This is the first playable prototype. Character meshes and animation are procedu
 The current prototype also includes a more detailed procedural samurai silhouette with layered lamellar chest and shoulder armor, hanging skirt plates, articulated elbows, and a curved katana blade. Player attacks use a three-part chamber / strike / recovery animation for the three-hit combo, with a visible slash arc, impact sparks, and camera feedback on hits. The boss weapon arm also has an elbow follow-through.
 
 These are still procedural meshes and procedural animation, not imported motion-capture or hand-authored character assets.
+
+## Boss combat update
+
+The Oni General now selects readable attack patterns: a standard frontal slash, a forward rush, a heavy area slam with a ground warning ring, and a two-hit combo in the enraged phase. Each pattern has a distinct telegraph, active window, hit range, and recovery period. A successful timed guard now creates a stronger parry response and briefly staggers the boss. The restart flow also restores the original title screen text.
