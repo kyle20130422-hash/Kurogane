@@ -1,13 +1,13 @@
 # KUROGANE — 黒鉄
 
-A browser-based 3D samurai action game prototype focused on katana combat and boss duels.
+A browser-based 2D action-adventure prototype set in an original, haunted East Asian shrine world. The game combines side-scrolling exploration, katana combos, precision parries, dodging, and boss encounters.
 
 ## Play
 
-The game is a static website. No build step or package installation is required.
+This is a static browser game with no build step or package installation.
 
-- **GitHub Pages:** In the repository, open **Settings → Pages**. Choose **Deploy from a branch**, then select **main** and **/ (root)**. Save and wait for GitHub Pages to publish the site.
-- **Local:** Serve the repository folder over HTTP, for example with Python:
+- **GitHub Pages:** Open **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/ (root)**, then save.
+- **Local:** Serve the repository folder over HTTP:
 
   ```powershell
   py -m http.server 8080
@@ -15,38 +15,36 @@ The game is a static website. No build step or package installation is required.
 
   Then open http://localhost:8080 in a modern browser.
 
-The page imports Three.js r170 from jsDelivr, so an internet connection is required when the game loads.
+The game is written in Canvas 2D and has no external runtime dependencies.
 
 ## Controls
 
 | Input | Action |
 |---|---|
-| W / A / S / D | Move |
-| Mouse | Rotate the third-person camera |
-| Left mouse button | Katana attack (three-hit combo) |
-| Hold right mouse button | Guard; a precisely timed guard can parry |
-| Space | Dodge with a short invulnerability window |
-| Shift | Sprint |
-| Esc | Release the mouse pointer; click the game to capture it again |
+| A / D or ← / → | Move |
+| Space / W / ↑ | Jump |
+| Shift | Dash (uses spirit) |
+| J / X / left mouse | Katana combo |
+| K / C / right mouse | Timed parry |
+| E | Heal (uses spirit) |
+| P | Pause / resume |
 
-## Prototype contents
+Touch controls are available on narrow screens.
 
-- Procedurally built Japanese shrine courtyard at night, with torii, lanterns, cherry trees and falling petals.
-- Third-person player and an armored oni general built from 3D primitives.
-- Katana attacks, a three-step combo, stamina, guarding, parrying and dodging.
-- Boss telegraph, attack, recovery, stagger and an enrage phase below half health.
-- Player and boss health bars, start screen, victory and defeat states.
+## Prototype features
+
+- Side-scrolling shrine path with layered parallax scenery, moonlight, torii, lanterns, sakura trees, platforms, and drifting petals.
+- Procedurally drawn original samurai, wandering ronin, and masked oni-style shrine warden.
+- Three-step katana combo, jump, dash, spirit resource, healing, and precision parry.
+- One roaming swordsman encounter and a multi-phase boss duel.
+- Boss patterns include frontal slash, forward rush, ground-targeted heavy strike, and an enraged two-hit combo.
+- Health and spirit HUD, boss health bar, telegraph warnings, impact particles, hit feedback, and victory / defeat / retry screens.
+- Responsive layout with touch buttons.
+
+## Art and asset status
+
+All current characters, backgrounds, effects, and animation are drawn procedurally with Canvas 2D. They are original placeholders for gameplay development, not final hand-painted production art or imported sprite sheets. No assets from Hollow Knight, Nine Sols, or other existing games are included.
 
 ## Current scope
 
-This is the first playable prototype. Character meshes and animation are procedural placeholders; there is currently one arena and one boss. Imported character models, polished animation, audio, additional attacks and more stages can be added in later iterations.
-
-## Combat and character update
-
-The current prototype also includes a more detailed procedural samurai silhouette with layered lamellar chest and shoulder armor, hanging skirt plates, articulated elbows, and a curved katana blade. Player attacks use a three-part chamber / strike / recovery animation for the three-hit combo, with a visible slash arc, impact sparks, and camera feedback on hits. The boss weapon arm also has an elbow follow-through.
-
-These are still procedural meshes and procedural animation, not imported motion-capture or hand-authored character assets.
-
-## Boss combat update
-
-The Oni General now selects readable attack patterns: a standard frontal slash, a forward rush, a heavy area slam with a ground warning ring, and a two-hit combo in the enraged phase. Each pattern has a distinct telegraph, active window, hit range, and recovery period. A successful timed guard now creates a stronger parry response and briefly staggers the boss. The restart flow also restores the original title screen text.
+This is the first 2D playable prototype. It contains one short traversal section, one roaming enemy, and one boss arena. Future iterations can add hand-drawn sprite sheets, more connected rooms, exploration abilities, weapons, bosses, sound design, and save points.
