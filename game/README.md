@@ -6,6 +6,8 @@ This is the native production project for the planned Steam release.
 - Language: GDScript.
 - First target: Windows x64.
 - Main scene: \`scenes/main.tscn\`.
+- Windows export preset: Windows Desktop.
+- Automated build: .github/workflows/godot-windows-build.yml.
 
 ## Who needs to open Godot?
 
@@ -16,3 +18,10 @@ The steps below are optional for contributors who specifically want to inspect t
 The current scene is only a boot scaffold. It does not yet contain the player, world map or combat systems. The root-level \`index.html\` is a separate browser prototype retained for quick reference.
 
 See \`../TECHNICAL_ARCHITECTURE.md\`, \`../ART_PRODUCTION_PIPELINE.md\` and \`../STEAM_RELEASE_PLAN.md\` before adding production systems.
+
+
+## Automated Windows test builds
+
+When production files under game/ change, GitHub Actions installs the pinned Godot Standard version on a temporary Windows runner, imports and starts the project in headless mode, then exports the Windows Desktop preset. The EXE/PCK output is uploaded as a short-lived workflow artifact.
+
+The creator does not need to connect a local editor, install an export template or set up a build machine. Automated build success confirms that the project imported and exported; visual quality and gameplay still need a real playtest.
