@@ -49,4 +49,4 @@ The style target is an original hand-drawn Japanese / East Asian dark-fantasy ac
 
 ## Next production step
 
-Build a room-based world-map blockout from WORLD_ATLAS.md, then integrate the creator's first protagonist sprite sheet and complete the Sakuracho vertical slice.
+Build a room-based world-map blockout from WORLD_ATLAS.md, then integrate the creator's first protagonist sprite sheet and complete the 落櫻鎮垂直切片.
