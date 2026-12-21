@@ -42,6 +42,10 @@
 
 區域名稱目前是工作名稱；即使更名，Room ID、房間連接和地圖座標不必改動。
 
+## 地方社群與小勢力
+
+四大勢力以外，世界另有十個規模較小的靈類、異種居民、職業共同體與流動聚落。牠們透過交易、地方任務、環境變化和跨區關係讓世界顯得有人居住。正式設定見 [MINOR_FACTIONS_AND_CIVILIZATIONS.md](MINOR_FACTIONS_AND_CIVILIZATIONS.md)。
+
 ## 主要故事流程
 
 1. **序章：** 落櫻鎮遭混沌侵蝕，玩家淨化第一場首領「龍獅雙瑞」。
@@ -69,7 +73,8 @@
 ## 設計文件索引
 
 - [世界地圖與房間配置](WORLD_ATLAS.md)
-- [故事、歷史與勢力](STORY_AND_FACTIONS.md)
+- [故事、歷史與主要勢力](STORY_AND_FACTIONS.md)
+- [小型勢力、生物社群與地方文明](MINOR_FACTIONS_AND_CIVILIZATIONS.md)
 - [Boss 與敵人設計](BOSSES_AND_ENCOUNTERS.md)
 - [玩法、探索能力與進度門檻](GAMEPLAY_AND_PROGRESSION.md)
 - [角色、場景與 Sprite 美術規格](ART_DIRECTION.md)
