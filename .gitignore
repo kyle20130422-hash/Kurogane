@@ -1,0 +1,13 @@
+# Godot editor cache and generated imports
+.godot/
+game/.godot/
+
+# Local exports and release staging
+builds/
+release/
+game/builds/
+game/release/
+
+# Local Steam SDK / test files (never commit credentials)
+steamworks/sdk/
+steam_appid.txt
