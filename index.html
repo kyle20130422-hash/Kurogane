@@ -526,7 +526,7 @@ function dodge(){
 }
 function spawnImpact(position){
   for(let i=0;i<11;i++){
-    const mesh=new THREE.Mesh(sparkGeometry,sparkMaterial);
+    const mesh=new THREE.Mesh(sparkGeometry,sparkMaterial.clone());
     mesh.position.copy(position);
     mesh.position.y+=0.85+Math.random()*.75;
     scene.add(mesh);
