@@ -175,13 +175,13 @@ function keyDown(e){
  const code=e.code;
  if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(code))e.preventDefault();
  keys[code]=true;
+ if(code==='KeyP'&&running&&!ended&&!e.repeat){paused=!paused;showMessage(paused?'暫 停':'繼 續',.8);return;}
  if(!running||paused||ended||e.repeat)return;
  if(code==='KeyJ'||code==='KeyX')attack();
  if(code==='KeyK'||code==='KeyC')parry();
  if(code==='Space'||code==='ArrowUp'||code==='KeyW')jump();
  if(code==='ShiftLeft'||code==='ShiftRight')dash();
  if(code==='KeyE')heal();
- if(code==='KeyP'){paused=!paused;showMessage(paused?'暫 停':'繼 續',.8);}
 }
 function keyUp(e){keys[e.code]=false;}
 window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);
@@ -263,7 +263,7 @@ function finish(win){
 
 function updatePlayer(dt){
  let move=(moveRight()?1:0)-(moveLeft()?1:0);
- if(move&&player.dash<=0){player.face=move;player.vx=lerp(player.vx,move*230,Math.min(1,dt*12));}
+ if(move&&player.dash<=0&&player.attack<=0){player.face=move;player.vx=lerp(player.vx,move*230,Math.min(1,dt*12));}
  else if(player.dash<=0)player.vx=lerp(player.vx,0,Math.min(1,dt*11));
  if(player.dash>0)player.dash=Math.max(0,player.dash-dt);
  if(player.attack>0)player.attack=Math.max(0,player.attack-dt);
@@ -289,14 +289,18 @@ function updatePlayer(dt){
   const progress=1-player.attack/.34;
   if(progress>.34&&progress<.67){
    player.hitDone=true;
-   const target=bossAwake&&boss.hp>0?boss:(ronin.alive?ronin:null);
-   if(target){
-    const dx=(target.x+target.w/2)-(player.x+player.w/2);
-    const dy=Math.abs((target.y-target.h*.55)-(player.y-player.h*.55));
-    if(Math.abs(dx)<(target===boss?105:82)&&dy<90&&Math.sign(dx)===player.face){
-     strikeEnemy(target,player.combo===3?38:player.combo===2?30:24);
-    }
+   const candidates=[];
+   if(ronin.alive)candidates.push(ronin);
+   if(bossAwake&&boss.hp>0)candidates.push(boss);
+   let target=null,bestDistance=Infinity;
+   for(const candidate of candidates){
+    const dx=(candidate.x+candidate.w/2)-(player.x+player.w/2);
+    const dy=Math.abs((candidate.y-candidate.h*.55)-(player.y-player.h*.55));
+    const inFront=Math.sign(dx)===player.face;
+    const range=candidate===boss?112:84;
+    if(Math.abs(dx)<range&&dy<90&&inFront&&Math.abs(dx)<bestDistance){target=candidate;bestDistance=Math.abs(dx);}
    }
+   if(target)strikeEnemy(target,player.combo===3?38:player.combo===2?30:24);
   }
  }
  if(player.x>1180&&!bossAwake){bossAwake=true;boss.state='approach';boss.timer=1.2;bossPanel.classList.add('show');showMessage('朱 面 守 將',1.7);}
