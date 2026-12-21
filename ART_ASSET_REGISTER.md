@@ -1,0 +1,41 @@
+# KUROGANE — Art Asset Register
+
+This file tracks generated, edited and final art assets. An asset is not production-ready merely because a concept image exists.
+
+## Status meanings
+
+- **Concept only:** mood / composition reference; not loaded by the game.
+- **In production:** being refined into a consistent game asset.
+- **Approved:** reviewed and accepted for game integration.
+- **In build:** included in a tested release candidate.
+
+## Current assets
+
+| Asset ID | File | Status | Purpose | Notes |
+|---|---|---|---|---|
+| CONCEPT-SAKURACHO-001 | \`art/concepts/sakuracho-moodboard.webp\` | Concept only | Establishes Sakuracho atmosphere, lighting and architecture | AI-generated visual concept; small optimized reference image; not a shipping background or screenshot |
+
+## Protagonist
+
+**Reference source:** Creator-supplied \`主角外觀範例圖.webp\` (in the original project reference upload).
+
+**Locked design:** straw hat, blank white mask, navy kimono with red trim, torn brown scarf, black hakama, leg wraps, sandals, single katana and small waist pouch.
+
+No production Sprite sheet has been approved yet.
+
+## Asset record template
+
+For every new asset, add a row with:
+- Stable Asset ID.
+- Final repository path.
+- Status.
+- Intended use and target scene.
+- Creation tool / method and date.
+- Prompt or short production brief.
+- Human editing / cleanup notes.
+- Provenance and commercial-use review.
+- Whether it ships in the Steam build (yes / no).
+
+## Steam AI-content disclosure
+
+Only assets that are actually shipped in the game need to be included in the Steam generative-AI Content Survey as pre-generated content. If any live-generated player-facing content is introduced in the future, document the safety guardrails and disclose it separately. Never claim concept-only files are shipped content.
