@@ -1,50 +1,52 @@
 # KUROGANE — 黒鉄
 
-A browser-based 2D action-adventure prototype set in an original, haunted East Asian shrine world. The game combines side-scrolling exploration, katana combos, precision parries, dodging, and boss encounters.
+A browser-based **2D side-scrolling action-adventure / Metroidvania** set in an original East Asian dark-fantasy world.
+
+The player is a masked wandering samurai who travels through a world caught between gods and demons. A sentient, purely malevolent Chaos has infected both sides. The goal is to cleanse the hosts and remove Chaos, restoring the world's former unstable balance rather than creating a simple peace.
 
 ## Play
 
-This is a static browser game with no build step or package installation.
+The current playable prototype is a static Canvas 2D page with no build step or external runtime dependency.
 
 - **GitHub Pages:** Open **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/ (root)**, then save.
 - **Local:** Serve the repository folder over HTTP:
 
-  ```powershell
+  \`\`\`powershell
   py -m http.server 8080
-  ```
+  \`\`\`
 
   Then open http://localhost:8080 in a modern browser.
 
-The game is written in Canvas 2D and has no external runtime dependencies.
+## Current prototype
 
-## Controls
+- 2D side-scrolling movement and camera.
+- Katana combo, jump, dash, timed parry and spirit-based healing.
+- A roaming swordsman and an early multi-pattern boss encounter.
+- Procedurally drawn placeholder characters, environment and effects.
+- Responsive layout with touch controls.
 
-| Input | Action |
+The prototype is a gameplay placeholder. The world is now being redesigned as a connected Metroidvania map; the final protagonist, bosses and environment art will use original artwork supplied by the project creator.
+
+## Canonical design documents
+
+These documents are the current source of truth for planning. When older chat decisions conflict with these files, update the documents deliberately before changing the game.
+
+| Document | Purpose |
 |---|---|
-| A / D or ← / → | Move |
-| Space / W / ↑ | Jump |
-| Shift | Dash (uses spirit) |
-| J / X / left mouse | Katana combo |
-| K / C / right mouse | Timed parry |
-| E | Heal (uses spirit) |
-| P | Pause / resume |
+| [DESIGN_BIBLE.md](DESIGN_BIBLE.md) | Project vision, canon, regions and design index |
+| [WORLD_ATLAS.md](WORLD_ATLAS.md) | World topology, room IDs, exits, shortcuts and detailed terrain |
+| [STORY_AND_FACTIONS.md](STORY_AND_FACTIONS.md) | History, Chaos, gods, demons, humans, protagonist and story |
+| [BOSSES_AND_ENCOUNTERS.md](BOSSES_AND_ENCOUNTERS.md) | Boss roster, attacks, difficulty, purification and folklore references |
+| [GAMEPLAY_AND_PROGRESSION.md](GAMEPLAY_AND_PROGRESSION.md) | Combat, traversal abilities, map gates, save points and rules |
+| [ART_DIRECTION.md](ART_DIRECTION.md) | Protagonist reference, sprite requirements, scene layers and palettes |
+| [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) | Production phases and acceptance criteria |
 
-Touch controls are available on narrow screens.
+## Art ownership and style
 
-## Prototype features
+The creator is drawing the protagonist and environment art. The art guide preserves the supplied straw-hat, white-mask, navy-clothing samurai design. Do not replace it with generated or unrelated character art without approval.
 
-- Side-scrolling shrine path with layered parallax scenery, moonlight, torii, lanterns, sakura trees, platforms, and drifting petals.
-- Procedurally drawn original samurai, wandering ronin, and masked oni-style shrine warden.
-- Three-step katana combo, jump, dash, spirit resource, healing, and precision parry.
-- One roaming swordsman encounter and a multi-phase boss duel.
-- Boss patterns include frontal slash, forward rush, ground-targeted heavy strike, and an enraged two-hit combo.
-- Health and spirit HUD, boss health bar, telegraph warnings, impact particles, hit feedback, and victory / defeat / retry screens.
-- Responsive layout with touch buttons.
+The style target is an original hand-drawn Japanese / East Asian dark-fantasy action game. Hollow Knight and Nine Sols are broad genre and atmosphere references only; no existing game's characters, maps, UI or art assets are to be copied.
 
-## Art and asset status
+## Next production step
 
-All current characters, backgrounds, effects, and animation are drawn procedurally with Canvas 2D. They are original placeholders for gameplay development, not final hand-painted production art or imported sprite sheets. No assets from Hollow Knight, Nine Sols, or other existing games are included.
-
-## Current scope
-
-This is the first 2D playable prototype. It contains one short traversal section, one roaming enemy, and one boss arena. Future iterations can add hand-drawn sprite sheets, more connected rooms, exploration abilities, weapons, bosses, sound design, and save points.
+Build a room-based world-map blockout from WORLD_ATLAS.md, then integrate the creator's first protagonist sprite sheet and complete the Sakuracho vertical slice.
