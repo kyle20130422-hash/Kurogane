@@ -122,6 +122,12 @@ Keep large art, audio and resource packages out of a single oversized executable
 - Boss attacks must have fair, testable avoidance options.
 
 ### Save data
+### Factions and side-story state
+- Store local group progress as named world-state flags, not one global morality or friendship score.
+- A faction record may track introduction, quest milestones, recovered-item ownership, route repairs and post-Boss changes.
+- Keep story text and quest definitions separate from scene scripts so content can be revised without rewriting movement or combat.
+- Optional faction quests must have visible world consequences, but may not hard-lock the main ending.
+
 - Use Godot's per-user writable data path (\`user://\`), never save into the Steam install folder.
 - Save version, current room, spawn point, player upgrades, map reveal, shortcuts, inventory, story flags, boss state and settings.
 - Add save schema versioning and safe backup / migration.
@@ -173,3 +179,16 @@ For early save sync, Steam Auto-Cloud may be configured to watch the game's user
 ## 10. Current scope
 
 The Godot project directory is a production scaffold. The existing Canvas web prototype is still the only currently playable prototype. Do not describe the Godot scaffold as a finished port until the player, combat and first room have been implemented and tested in Godot.
+
+
+## 11. GitHub-to-Godot production connection
+
+There is no live remote-control bridge into the creator's locally installed Godot editor. The production connection is repository-based:
+
+1. GitHub main is the source of truth for game/, scripts, scenes, project settings, export presets and original assets.
+2. The assistant writes and updates those files through the repository workflow; the creator does not need to edit them in Godot.
+3. A GitHub Actions Windows runner installs the pinned Godot Standard version, imports the project headlessly, checks that the main scene starts, and exports a Windows test build.
+4. The resulting EXE/PCK folder is uploaded as a temporary workflow artifact. The creator only needs to download and launch it when a real gameplay review is required.
+5. Automated import/export success is not the same as visual or gameplay acceptance. Controller behaviour, timing, visual quality, performance and complete playthroughs still require targeted tests.
+
+The workflow must not require Steam credentials, personal files or access to the creator's PC. No signing keys or private tokens belong in the repository.
