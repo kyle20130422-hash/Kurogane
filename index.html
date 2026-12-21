@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#100f12">
+<meta name="description" content="KUROGANE — 一款以武士刀對決巨型 Boss 為核心的瀏覽器 3D 動作遊戲。">
+<title>KUROGANE — 黒鉄</title>
+<style>
+:root{color-scheme:dark;--gold:#d7b477;--red:#c94d45;--panel:rgba(13,13,17,.78);--line:rgba(224,194,143,.27)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#100f12;color:#f3eee5;font-family:Georgia,"Noto Serif TC","Microsoft JhengHei",serif}
+body{user-select:none}
+#game{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%;outline:none}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 38%,rgba(0,0,0,.32) 100%);z-index:2}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .5s}
+#hud.visible{opacity:1}
+.brand{position:absolute;top:22px;left:28px;color:rgba(239,226,203,.78);font-size:12px;letter-spacing:.28em}
+.brand b{font-size:17px;color:#e5c48e;letter-spacing:.22em;font-weight:400}
+#playerStats{position:absolute;left:28px;top:58px;width:min(250px,40vw)}
+.stat-label{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font-family:Arial,"Microsoft JhengHei",sans-serif;font-size:10px;letter-spacing:.18em;color:#d7cbb6}
+.bar{height:8px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.16);padding:1px;transform:skewX(-12deg);margin-bottom:9px}
+.bar>i{display:block;height:100%;width:100%;transition:width .18s;background:linear-gradient(90deg,#8f2929,#d65c4c)}
+#staminaFill{background:linear-gradient(90deg,#9c793a,#e5c176)}
+#bossHud{position:absolute;top:26px;left:50%;transform:translateX(-50%);width:min(440px,58vw);text-align:center}
+#bossName{font-size:15px;letter-spacing:.28em;color:#efdfc3;text-shadow:0 2px 8px #000}
+#bossTitle{font:10px Arial,sans-serif;letter-spacing:.25em;color:#bd9c72;margin:5px 0 10px}
+#bossBar{height:11px;background:rgba(0,0,0,.75);border:1px solid rgba(220,190,141,.48);padding:2px;transform:skewX(-15deg)}
+#bossFill{display:block;width:100%;height:100%;background:linear-gradient(90deg,#6e171b,#c7423d,#e18a66);transition:width .2s}
+#bossPhase{font:9px Arial,sans-serif;color:#d4b987;letter-spacing:.24em;margin-top:7px}
+#centerMessage{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);font-size:clamp(22px,4vw,42px);letter-spacing:.2em;color:#f0d2a0;text-shadow:0 3px 18px #000;opacity:0;transition:opacity .3s;white-space:nowrap}
+#centerMessage.show{opacity:1}
+#bottomHint{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font:10px Arial,"Microsoft JhengHei",sans-serif;color:rgba(244,235,220,.65);letter-spacing:.1em;text-align:center;white-space:nowrap}
+#lockHint{position:absolute;right:24px;top:22px;font:10px Arial,"Microsoft JhengHei",sans-serif;color:rgba(240,224,197,.7);letter-spacing:.08em}
+#overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:linear-gradient(110deg,rgba(8,8,11,.94),rgba(10,10,14,.64)),radial-gradient(ellipse at 70% 45%,rgba(133,40,37,.24),transparent 58%);transition:opacity .55s,visibility .55s}
+#overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
+#intro{width:min(680px,90vw);padding:32px 24px;text-align:center;position:relative}
+.kicker{font:10px Arial,sans-serif;letter-spacing:.48em;color:#b98d5f;margin-bottom:18px}
+h1{font-size:clamp(54px,10vw,104px);font-weight:400;letter-spacing:.18em;line-height:1;margin:0 0 8px;color:#e7d5b5;text-shadow:0 5px 40px rgba(0,0,0,.7)}
+.kanji{font-size:20px;letter-spacing:.75em;color:#c89f70;margin-left:.75em}
+.rule{width:86px;height:1px;background:linear-gradient(90deg,transparent,#c49b68,transparent);margin:24px auto}
+#introText{font-size:14px;line-height:2;color:#c8bca8;letter-spacing:.08em;margin:0 auto 22px;max-width:480px}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:20px auto 28px;max-width:510px}
+.control{border:1px solid var(--line);background:rgba(255,255,255,.035);padding:10px 7px;color:#bdaf9b;font:11px Arial,"Microsoft JhengHei",sans-serif;letter-spacing:.06em}
+.control strong{display:block;color:#e2c493;font-size:12px;margin-bottom:5px;font-weight:600}
+#startButton{border:1px solid rgba(221,184,124,.75);background:linear-gradient(180deg,rgba(167,111,58,.28),rgba(74,41,30,.4));color:#f0d8b3;padding:14px 54px;font:13px Georgia,"Microsoft JhengHei",serif;letter-spacing:.3em;cursor:pointer;transition:.2s}
+#startButton:hover{background:rgba(183,124,69,.42);box-shadow:0 0 30px rgba(184,126,71,.18);transform:translateY(-2px)}
+#footer{margin-top:22px;color:rgba(201,185,159,.4);font:9px Arial,sans-serif;letter-spacing:.25em}
+#notice{position:fixed;z-index:8;left:50%;bottom:20px;transform:translateX(-50%);font:12px Arial,"Microsoft JhengHei",sans-serif;color:#e8d3ae;background:rgba(12,10,10,.76);border:1px solid rgba(214,177,119,.25);padding:9px 15px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#notice.visible{opacity:1}
+@media(max-width:600px){.brand{left:14px;top:14px}#playerStats{left:14px;top:44px}#bossHud{top:16px;width:48vw}#bossName{font-size:11px}#bossTitle{font-size:8px;margin:3px 0 6px}#bossBar{height:8px}#lockHint{right:12px;top:12px;font-size:8px}#bottomHint{bottom:12px;font-size:8px}.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.control{padding:7px 4px}.control strong{font-size:10px}#intro{padding:20px 8px}#introText{font-size:12px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="vignette"></div>
+<div id="hud">
+  <div class="brand"><b>KUROGANE</b><br>THE WAY OF THE BLADE</div>
+  <div id="playerStats">
+    <div class="stat-label"><span>生命 VITALITY</span><span id="hpText">100 / 100</span></div>
+    <div class="bar"><i id="hpFill"></i></div>
+    <div class="stat-label"><span>氣力 STAMINA</span><span id="stText">100 / 100</span></div>
+    <div class="bar"><i id="staminaFill"></i></div>
+  </div>
+  <div id="bossHud">
+    <div id="bossName">鬼甲將軍</div>
+    <div id="bossTitle">THE ONI GENERAL</div>
+    <div id="bossBar"><i id="bossFill"></i></div>
+    <div id="bossPhase">第一階段 · FIRST FORM</div>
+  </div>
+  <div id="centerMessage"></div>
+  <div id="lockHint">點擊畫面可重新鎖定視角 · ESC 釋放滑鼠</div>
+  <div id="bottomHint">WASD 移動　　滑鼠左鍵 攻擊　　滑鼠右鍵 架刀　　SPACE 閃避　　SHIFT 衝刺</div>
+</div>
+<div id="notice"></div>
+<div id="overlay">
+  <div id="intro">
+    <div class="kicker">A DUEL BENEATH THE FALLING BLOSSOMS</div>
+    <h1>KUROGANE</h1>
+    <div class="kanji">黒 鉄</div>
+    <div class="rule"></div>
+    <p id="introText">夜櫻落盡之前，斬下鬼甲將軍。<br>觀察他的起手式，在刀光落下前格擋或閃避。</p>
+    <div class="controls">
+      <div class="control"><strong>W A S D</strong>移動</div>
+      <div class="control"><strong>滑鼠</strong>轉動視角</div>
+      <div class="control"><strong>左鍵</strong>武士刀攻擊</div>
+      <div class="control"><strong>右鍵</strong>格擋／精準彈刀</div>
+      <div class="control"><strong>SPACE</strong>閃避</div>
+      <div class="control"><strong>SHIFT</strong>衝刺</div>
+    </div>
+    <button id="startButton">拔 刀 入 陣</button>
+    <div id="footer">PROTOTYPE 01 · BROWSER 3D ACTION GAME</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const game = document.getElementById('game');
+const overlay = document.getElementById('overlay');
+const startButton = document.getElementById('startButton');
+const hud = document.getElementById('hud');
+const hpFill = document.getElementById('hpFill');
+const staminaFill = document.getElementById('staminaFill');
+const hpText = document.getElementById('hpText');
+const stText = document.getElementById('stText');
+const bossFill = document.getElementById('bossFill');
+const bossPhase = document.getElementById('bossPhase');
+const centerMessage = document.getElementById('centerMessage');
+const notice = document.getElementById('notice');
+
+let scene, camera, renderer, clock;
+let player, boss, arenaRing, petals;
+let running = false, ended = false;
+let cameraYaw = 0, cameraPitch = 0.27;
+let playerHp = 100, stamina = 100, bossHp = 360;
+let attackTimer = 0, attackCooldown = 0, attackStep = 0, comboWindow = 0;
+let dodgeTimer = 0, dodgeInvulnerable = 0, guardHeld = false, guardStart = 0;
+let bossState = 'approach', bossTimer = 1.3, bossAttackDone = false, bossStagger = 0;
+let messageTimer = 0, hitFlash = 0, gameTime = 0;
+const keys = Object.create(null);
+const worldUp = new THREE.Vector3(0,1,0);
+const tmpV = new THREE.Vector3();
+const tmpV2 = new THREE.Vector3();
+const material = (color, roughness=0.82, metalness=0.04) => new THREE.MeshStandardMaterial({color,roughness,metalness});
+const mats = {
+  ground:material(0x28272a), stone:material(0x555158), darkStone:material(0x29252a),
+  wood:material(0x49302b), woodLight:material(0x6c4938), roof:material(0x24272d),
+  red:material(0x792f32), cloth:material(0x25252b), skin:material(0xb8896e),
+  armor:material(0x292b32,0.48,0.42), gold:material(0xb68b50,0.4,0.62),
+  blade:material(0xd5e0df,0.22,0.85), bossArmor:material(0x3a2025,0.42,0.55),
+  pink:material(0xe6a9b4), black:material(0x101014)
+};
+
+function addMesh(parent, geometry, mat, x=0, y=0, z=0, cast=true) {
+  const mesh = new THREE.Mesh(geometry,mat);
+  mesh.position.set(x,y,z);
+  mesh.castShadow = cast;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+function box(parent, mat, x,y,z,sx,sy,sz) {
+  return addMesh(parent,new THREE.BoxGeometry(sx,sy,sz),mat,x,y,z);
+}
+function cylinder(parent, mat, x,y,z,rt,rb,h,segments=10) {
+  return addMesh(parent,new THREE.CylinderGeometry(rt,rb,h,segments),mat,x,y,z);
+}
+function sphere(parent, mat, x,y,z,sx,sy=sx,sz=sx,segments=12) {
+  const m=addMesh(parent,new THREE.SphereGeometry(1,segments,Math.max(6,segments>>1)),mat,x,y,z);
+  m.scale.set(sx,sy,sz); return m;
+}
+function makeSword(parent, scale=1, swordMat=mats.blade) {
+  const sword = new THREE.Group();
+  parent.add(sword);
+  cylinder(sword,mats.black,0,-0.12*scale,0,0.045*scale,0.045*scale,0.34*scale,8);
+  cylinder(sword,mats.gold,0,0.07*scale,0,0.09*scale,0.09*scale,0.055*scale,8);
+  const blade = box(sword,swordMat,0,0.62*scale,0,0.075*scale,0.98*scale,0.025*scale);
+  blade.rotation.z=-0.015;
+  box(sword,mats.gold,0,0.13*scale,0,0.34*scale,0.045*scale,0.07*scale);
+  sphere(sword,mats.gold,0,-0.31*scale,0,0.07*scale,0.07*scale,0.07*scale,8);
+  return sword;
+}
+function makeWarrior(isBoss=false) {
+  const root = new THREE.Group();
+  const scale = isBoss ? 1.42 : 1;
+  const rig = new THREE.Group();
+  root.add(rig);
+  const armorMat = isBoss ? mats.bossArmor : mats.armor;
+  const clothMat = isBoss ? mats.red : mats.cloth;
+  const skinMat = mats.skin;
+  // Legs, waist and torso
+  box(rig,clothMat,0,0.72,0,0.62,0.52,0.38);
+  box(rig,armorMat,0,1.13,0,0.82,0.76,0.48);
+  box(rig,mats.gold,0,0.91,0.255,0.72,0.105,0.045);
+  box(rig,clothMat,0,0.48,0,0.76,0.28,0.5);
+  const leftLeg = new THREE.Group(); leftLeg.position.set(-0.23,0.49,0); rig.add(leftLeg);
+  const rightLeg = new THREE.Group(); rightLeg.position.set(0.23,0.49,0); rig.add(rightLeg);
+  for(const leg of [leftLeg,rightLeg]){
+    cylinder(leg,armorMat,0,-0.22,0,0.15,0.18,0.54,8);
+    box(leg,mats.black,0,-0.49,0.07,0.29,0.13,0.43);
+    box(leg,mats.gold,0,-0.1,0.16,0.23,0.07,0.04);
+  }
+  // Shoulder plates and arms
+  sphere(rig,armorMat,-0.49,1.34,0,0.29,0.22,0.28);
+  sphere(rig,armorMat,0.49,1.34,0,0.29,0.22,0.28);
+  const leftArm = new THREE.Group(); leftArm.position.set(-0.53,1.31,0); rig.add(leftArm);
+  const rightArm = new THREE.Group(); rightArm.position.set(0.53,1.31,0); rig.add(rightArm);
+  for(const arm of [leftArm,rightArm]){
+    cylinder(arm,armorMat,0,-0.24,0,0.145,0.12,0.5,8);
+    sphere(arm,skinMat,0,-0.5,0.025,0.13,0.13,0.13,8);
+  }
+  box(rig,armorMat,0,1.49,0.27,0.76,0.14,0.07);
+  // Neck, mask and helmet
+  cylinder(rig,skinMat,0,1.62,0,0.16,0.17,0.2,8);
+  sphere(rig,skinMat,0,1.88,0.02,0.25,0.29,0.23,12);
+  box(rig,mats.black,0,1.79,0.225,0.31,0.11,0.04);
+  box(rig,armorMat,0,2.12,0,0.6,0.2,0.52);
+  const brim = cylinder(rig,armorMat,0,2.04,0,0.46,0.46,0.07,12);
+  brim.scale.z=0.72;
+  sphere(rig,mats.gold,0,2.2,0.1,0.12,0.13,0.1,8);
+  if(isBoss){
+    const hornL = cylinder(rig,mats.gold,-0.31,2.3,0,0.09,0.015,0.58,8); hornL.rotation.z=-0.48;
+    const hornR = cylinder(rig,mats.gold,0.31,2.3,0,0.09,0.015,0.58,8); hornR.rotation.z=0.48;
+    box(rig,mats.red,0,1.2,0.27,0.34,0.39,0.05);
+    for(let i=0;i<3;i++) box(rig,mats.gold,0,1.37-i*0.13,0.315,0.48-i*0.06,0.035,0.035);
+    sphere(rig,mats.red,0,1.88,0.24,0.07,0.055,0.035,8);
+  }else{
+    const knot=sphere(rig,mats.red,0,2.23,-0.2,0.19,0.15,0.19,8);
+    box(rig,mats.red,0,1.14,-0.27,0.4,0.36,0.05);
+  }
+  // Katana held in right hand
+  const sword = makeSword(rightArm,isBoss?1.22:1,isBoss?mats.gold:mats.blade);
+  sword.position.set(0.02,-0.52,0.07);
+  sword.rotation.x=0.86;
+  sword.rotation.z=-0.1;
+  root.scale.setScalar(scale);
+  return {root,rig,leftArm,rightArm,leftLeg,rightLeg,sword,scale};
+}
+function createEnvironment(){
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x11131b);
+  scene.fog = new THREE.FogExp2(0x171820,0.018);
+  const hemi = new THREE.HemisphereLight(0x9aa9c7,0x241d22,1.25); scene.add(hemi);
+  const moon = new THREE.DirectionalLight(0xc3cce3,2.0);
+  moon.position.set(-9,18,9); moon.castShadow=true;
+  moon.shadow.mapSize.set(2048,2048);
+  moon.shadow.camera.left=-28; moon.shadow.camera.right=28; moon.shadow.camera.top=28; moon.shadow.camera.bottom=-28;
+  moon.shadow.bias=-0.00025; scene.add(moon);
+  const warm = new THREE.PointLight(0xffad69,45,22,2); warm.position.set(-5,3,-3); scene.add(warm);
+  const warm2 = new THREE.PointLight(0xffad69,38,20,2); warm2.position.set(5,3,-7); scene.add(warm2);
+  const floor=addMesh(scene,new THREE.PlaneGeometry(120,120),mats.ground,0,-0.3,0,false);
+  floor.rotation.x=-Math.PI/2;
+  const platform=addMesh(scene,new THREE.CylinderGeometry(17,17,0.32,64),mats.stone,0,-0.17,0);
+  const boundary=addMesh(scene,new THREE.TorusGeometry(16.6,0.09,8,96),mats.gold,0,0,-0.0);
+  boundary.rotation.x=Math.PI/2;
+  for(let i=0;i<32;i++){
+    const a=i/32*Math.PI*2;
+    const r=16.9;
+    const stone=sphere(scene,mats.darkStone,Math.cos(a)*r,0.02,Math.sin(a)*r,0.48,0.12,0.48,7);
+  }
+  // Stone walkway and embedded slabs
+  for(let z=-13;z<=12;z+=2.3){
+    for(let x=-2.5;x<=2.5;x+=1.25){
+      const slab=box(scene,z%4===0?mats.darkStone:mats.stone,x,-0.115,z,1.12,0.035,1.9);
+      slab.rotation.y=(Math.random()-.5)*0.045;
+    }
+  }
+  // Torii gate
+  const torii=new THREE.Group(); scene.add(torii); torii.position.set(0,0,-13.2);
+  box(torii,mats.red,-2.75,2.45,0,0.38,4.9,0.38);
+  box(torii,mats.red,2.75,2.45,0,0.38,4.9,0.38);
+  box(torii,mats.red,0,4.55,0,7.1,0.42,0.5);
+  box(torii,mats.red,0,4.95,0,8.1,0.28,0.62);
+  box(torii,mats.gold,0,4.25,0,6.1,0.11,0.57);
+  // Shrine facade and layered roof
+  const shrine=new THREE.Group(); scene.add(shrine); shrine.position.set(0,0,-20);
+  box(shrine,mats.wood,0,1.7,0,8.5,3.4,3.2);
+  box(shrine,mats.woodLight,0,1.35,1.64,8.2,2.7,0.16);
+  for(let x=-3.1;x<=3.1;x+=1.55){
+    box(shrine,mats.black,x,1.35,1.75,0.12,2.55,0.14);
+  }
+  box(shrine,mats.darkStone,0,0.2,0.2,9.2,0.35,4.1);
+  const roof=addMesh(shrine,new THREE.ConeGeometry(6.3,1.8,4),mats.roof,0,3.7,0);
+  roof.rotation.y=Math.PI/4; roof.scale.z=0.62;
+  box(shrine,mats.roof,0,4.22,0,10.4,0.2,3.2);
+  // Lanterns
+  function lantern(x,z){
+    const g=new THREE.Group(); scene.add(g); g.position.set(x,0,z);
+    cylinder(g,mats.darkStone,0,0.48,0,0.28,0.34,0.92,8);
+    box(g,mats.wood,0,1.12,0,0.56,0.68,0.56);
+    const glow=new THREE.MeshStandardMaterial({color:0xffc47e,emissive:0xff8a38,emissiveIntensity:2.3,roughness:.3});
+    box(g,glow,0,1.13,0.29,0.34,0.48,0.035);
+    box(g,mats.roof,0,1.52,0,0.76,0.1,0.76);
+    const cap=addMesh(g,new THREE.ConeGeometry(.43,.32,4),mats.roof,0,1.72,0); cap.rotation.y=Math.PI/4;
+    const light=new THREE.PointLight(0xffa75e,13,7,2); light.position.set(0,1.2,0); g.add(light);
+  }
+  lantern(-5,-3); lantern(5,-3); lantern(-8,-10); lantern(8,-10);
+  // Cherry trees
+  function tree(x,z,h=4){
+    const g=new THREE.Group(); scene.add(g); g.position.set(x,0,z);
+    cylinder(g,mats.wood,0,h*.42,0,.19,.28,h*.84,7);
+    const b1=cylinder(g,mats.wood,0,h*.78,0,.11,.2,h*.5,7); b1.rotation.z=.8;
+    const b2=cylinder(g,mats.wood,.2,h*.82,0,.09,.16,h*.45,7); b2.rotation.z=-.8;
+    const blossom=new THREE.MeshStandardMaterial({color:0x9c6578,roughness:1});
+    for(let i=0;i<8;i++){
+      const a=i/8*Math.PI*2;
+      sphere(g,blossom,Math.cos(a)*1.15,h*.9+(i%3)*.25,Math.sin(a)*.8,.72,.56,.7,8);
+    }
+    sphere(g,blossom,0,h*1.12,0,.86,.67,.8,8);
+  }
+  tree(-10,-3,4.3); tree(10,-5,4.8); tree(-12,5,3.5); tree(12,6,3.8);
+  // Distant rock silhouettes
+  for(let i=0;i<18;i++){
+    const a=i/18*Math.PI*2, r=23+(i%4)*1.8;
+    const rock=addMesh(scene,new THREE.DodecahedronGeometry(2.2+(i%3)*.7,0),mats.darkStone,Math.cos(a)*r,-.2,Math.sin(a)*r);
+    rock.scale.y=.7+(i%4)*.12;
+  }
+  // Floating sakura petals
+  const count=260, positions=new Float32Array(count*3), velocities=[];
+  for(let i=0;i<count;i++){
+    positions[i*3]=(Math.random()-.5)*38;
+    positions[i*3+1]=1+Math.random()*10;
+    positions[i*3+2]=(Math.random()-.5)*38;
+    velocities.push({x:(Math.random()-.5)*.45,y:.25+Math.random()*.35,z:(Math.random()-.5)*.4,spin:Math.random()*6});
+  }
+  const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  const pm=new THREE.PointsMaterial({color:0xe5a8ba,size:.105,transparent:true,opacity:.82,depthWrite:false});
+  petals=new THREE.Points(pg,pm); scene.add(petals); petals.userData.velocities=velocities;
+  // A low, broken moon
+  const moonDisc=sphere(scene,material(0xddd0bc,.9,0),-18,22,-38,5.2,5.2,.35,24);
+  const halo=new THREE.PointLight(0x8898c5,18,70,2); halo.position.set(-18,15,-25); scene.add(halo);
+}
+
+function createFighters(){
+  player=makeWarrior(false); scene.add(player.root); player.root.position.set(0,0,7.5); player.root.rotation.y=Math.PI;
+  boss=makeWarrior(true); scene.add(boss.root); boss.root.position.set(0,0,-6.2); boss.root.rotation.y=0;
+  const auraMat=new THREE.MeshBasicMaterial({color:0x9d222b,transparent:true,opacity:.2,side:THREE.DoubleSide});
+  arenaRing=addMesh(scene,new THREE.RingGeometry(1.2,1.5,48),auraMat,0,.025,-6.2,false);
+  arenaRing.rotation.x=-Math.PI/2;
+}
+function init(){
+  try{
+    createEnvironment();
+    createFighters();
+    camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,150);
+    renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+    renderer.setSize(innerWidth,innerHeight);
+    renderer.shadowMap.enabled=true;
+    renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure=1.12;
+    game.appendChild(renderer.domElement);
+    clock=new THREE.Clock();
+    window.addEventListener('resize',onResize);
+    bindInput();
+    updateCamera(1);
+    renderer.setAnimationLoop(loop);
+  }catch(err){
+    document.getElementById('introText').textContent='無法初始化 3D 畫面：'+(err&&err.message?err.message:'請使用支援 WebGL 的瀏覽器。');
+    startButton.disabled=true;
+  }
+}
+function onResize(){
+  if(!camera||!renderer)return;
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+}
+function bindInput(){
+  startButton.addEventListener('click',startGame);
+  renderer.domElement.addEventListener('click',()=>{
+    if(running&&!ended&&document.pointerLockElement!==renderer.domElement){
+      renderer.domElement.requestPointerLock?.();
+    }
+  });
+  renderer.domElement.addEventListener('mousedown',e=>{
+    if(!running||ended)return;
+    if(document.pointerLockElement!==renderer.domElement && e.button===0){
+      renderer.domElement.requestPointerLock?.();
+      return;
+    }
+    if(e.button===0)attack();
+    if(e.button===2)beginGuard();
+  });
+  window.addEventListener('mouseup',e=>{if(e.button===2)guardHeld=false;});
+  renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+  document.addEventListener('mousemove',e=>{
+    if(document.pointerLockElement===renderer.domElement&&running&&!ended){
+      cameraYaw-=e.movementX*.00235;
+      cameraPitch=THREE.MathUtils.clamp(cameraPitch+e.movementY*.0017,-.12,.72);
+    }
+  });
+  window.addEventListener('keydown',e=>{
+    keys[e.code]=true;
+    if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+    if(e.code==='Space'&&!e.repeat&&running&&!ended)dodge();
+  });
+  window.addEventListener('keyup',e=>{keys[e.code]=false;});
+  document.addEventListener('pointerlockchange',()=>{
+    if(running&&!ended&&document.pointerLockElement!==renderer.domElement){
+      showNotice('點擊遊戲畫面即可重新鎖定滑鼠');
+    }
+  });
+}
+function startGame(){
+  resetGame();
+  running=true; ended=false;
+  overlay.classList.add('hidden'); hud.classList.add('visible');
+  renderer.domElement.requestPointerLock?.();
+  showCenter('拔刀');
+}
+function resetGame(){
+  playerHp=100; stamina=100; bossHp=360;
+  player.root.position.set(0,0,7.5); player.root.rotation.y=Math.PI;
+  boss.root.position.set(0,0,-6.2); boss.root.rotation.y=0;
+  attackTimer=0; attackCooldown=0; attackStep=0; comboWindow=0;
+  dodgeTimer=0; dodgeInvulnerable=0; guardHeld=false; guardStart=0;
+  bossState='approach'; bossTimer=1.3; bossAttackDone=false; bossStagger=0;
+  cameraYaw=0; cameraPitch=.27;
+  updateHud();
+}
+function showCenter(text){
+  centerMessage.textContent=text; centerMessage.classList.add('show'); messageTimer=1.35;
+}
+let noticeTimeout;
+function showNotice(text){
+  notice.textContent=text; notice.classList.add('visible');
+  clearTimeout(noticeTimeout); noticeTimeout=setTimeout(()=>notice.classList.remove('visible'),1800);
+}
+function attack(){
+  if(!running||ended||attackCooldown>0||attackTimer>0||guardHeld||stamina<8)return;
+  if(comboWindow<=0)attackStep=0;
+  attackStep=(attackStep%3)+1;
+  comboWindow=1.05;
+  attackTimer=.48;
+  attackCooldown=.31;
+  stamina=Math.max(0,stamina-8);
+  const toBoss=tmpV.copy(boss.root.position).sub(player.root.position); toBoss.y=0;
+  if(toBoss.length()<8)player.root.rotation.y=Math.atan2(toBoss.x,toBoss.z);
+}
+function beginGuard(){
+  if(!running||ended||stamina<=0)return;
+  if(!guardHeld)guardStart=gameTime;
+  guardHeld=true;
+}
+function dodge(){
+  if(!running||ended||dodgeTimer>0||stamina<24)return;
+  stamina-=24; dodgeTimer=.42; dodgeInvulnerable=.31;
+  let dir=new THREE.Vector3();
+  const forward=new THREE.Vector3(Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+  const right=new THREE.Vector3(Math.cos(cameraYaw),0,Math.sin(cameraYaw));
+  if(keys.KeyW)dir.add(forward);
+  if(keys.KeyS)dir.sub(forward);
+  if(keys.KeyA)dir.sub(right);
+  if(keys.KeyD)dir.add(right);
+  if(dir.lengthSq()<.01){
+    dir.copy(player.root.position).sub(boss.root.position).setY(0).normalize();
+  }else dir.normalize();
+  player.dodgeDirection=dir;
+}
+function damagePlayer(amount){
+  if(dodgeInvulnerable>0)return;
+  if(guardHeld&&stamina>0){
+    const parry=gameTime-guardStart<.27;
+    if(parry){
+      bossState='stagger'; bossStagger=.9; bossTimer=.9;
+      stamina=Math.min(100,stamina+13);
+      showCenter('彈 刀');
+      return;
+    }
+    stamina=Math.max(0,stamina-amount*.9);
+    amount*=.22;
+    showCenter('格 擋');
+  }else showCenter('受 擊');
+  playerHp=Math.max(0,playerHp-amount);
+  hitFlash=.2;
+  if(playerHp<=0)finish(false);
+}
+function damageBoss(amount){
+  if(ended)return;
+  bossHp=Math.max(0,bossHp-amount);
+  bossState='stagger'; bossStagger=bossHp<180?.42:.32; bossTimer=bossStagger;
+  showCenter('命 中');
+  if(bossHp<=0)finish(true);
+}
+function finish(win){
+  ended=true; running=false; guardHeld=false;
+  document.exitPointerLock?.();
+  hud.classList.remove('visible');
+  document.getElementById('kicker');
+  document.querySelector('.kicker').textContent=win?'THE BLADE HAS FOUND ITS MARK':'THE NIGHT CLAIMS ANOTHER WARRIOR';
+  document.querySelector('h1').textContent=win?'勝 利':'敗 北';
+  document.querySelector('.kanji').textContent=win?'勝':'敗';
+  document.getElementById('introText').innerHTML=win?'鬼甲將軍已倒下。夜櫻仍在飄落。<br>這只是黑鐵之路的第一場勝負。':'你倒在鬼甲將軍的刀下。<br>記住他的起手式，再挑戰一次。';
+  startButton.textContent='再 戰 一 次';
+  overlay.classList.remove('hidden');
+}
+function updateHud(){
+  hpFill.style.width=(playerHp)+'%';
+  staminaFill.style.width=(stamina)+'%';
+  bossFill.style.width=(bossHp/360*100)+'%';
+  hpText.textContent=Math.ceil(playerHp)+' / 100';
+  stText.textContent=Math.ceil(stamina)+' / 100';
+  bossPhase.textContent=bossHp<180?'第二階段 · ENRAGED FORM':'第一階段 · FIRST FORM';
+}
+function updatePlayer(dt){
+  attackCooldown=Math.max(0,attackCooldown-dt);
+  comboWindow=Math.max(0,comboWindow-dt);
+  dodgeTimer=Math.max(0,dodgeTimer-dt);
+  dodgeInvulnerable=Math.max(0,dodgeInvulnerable-dt);
+  if(!guardHeld)stamina=Math.min(100,stamina+18*dt);
+  if(guardHeld)stamina=Math.max(0,stamina-5*dt);
+  if(stamina<=0)guardHeld=false;
+  if(attackTimer>0){
+    const before=attackTimer;
+    attackTimer=Math.max(0,attackTimer-dt);
+    const elapsed=.48-attackTimer;
+    if(elapsed>.17&&elapsed<.17+dt+.025&& !player.hitApplied){
+      player.hitApplied=true;
+      const toBoss=tmpV.copy(boss.root.position).sub(player.root.position); toBoss.y=0;
+      const dist=toBoss.length();
+      const forward=new THREE.Vector3(Math.sin(player.root.rotation.y),0,Math.cos(player.root.rotation.y));
+      const facing=forward.dot(toBoss.clone().normalize());
+      if(dist<3.65&&facing>.22){
+        damageBoss(attackStep===3?58:attackStep===2?44:34);
+      }
+    }
+    if(attackTimer===0)player.hitApplied=false;
+  }else player.hitApplied=false;
+
+  const forward=new THREE.Vector3(Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+  const right=new THREE.Vector3(Math.cos(cameraYaw),0,Math.sin(cameraYaw));
+  let move=new THREE.Vector3();
+  if(keys.KeyW||keys.ArrowUp)move.add(forward);
+  if(keys.KeyS||keys.ArrowDown)move.sub(forward);
+  if(keys.KeyD||keys.ArrowRight)move.add(right);
+  if(keys.KeyA||keys.ArrowLeft)move.sub(right);
+  if(move.lengthSq()>0)move.normalize();
+  let speed=keys.ShiftLeft||keys.ShiftRight?7.1:4.65;
+  if(guardHeld)speed*=.48;
+  if(attackTimer>0)speed*=.52;
+  if(dodgeTimer>0&&player.dodgeDirection){
+    player.root.position.addScaledVector(player.dodgeDirection,11.5*dt);
+  }else player.root.position.addScaledVector(move,speed*dt);
+  const radius=Math.hypot(player.root.position.x,player.root.position.z);
+  if(radius>14.2){player.root.position.x*=14.2/radius;player.root.position.z*=14.2/radius;}
+  if(move.lengthSq()>.01&&!guardHeld&&attackTimer<=0&&!dodgeTimer){
+    player.root.rotation.y=Math.atan2(move.x,move.z);
+  }
+  const t=gameTime;
+  player.rig.position.y=Math.sin(t*9)*.025*(move.lengthSq()>.01?1:0.25);
+  player.leftLeg.rotation.x=move.lengthSq()>.01?Math.sin(t*9)*.48:0;
+  player.rightLeg.rotation.x=move.lengthSq()>.01?-Math.sin(t*9)*.48:0;
+  player.leftArm.rotation.x=guardHeld?-.3:0;
+  player.rightArm.rotation.x=attackTimer>0?-.8+Math.sin((.48-attackTimer)*Math.PI*3)*.9:guardHeld?-.6:0;
+  player.rightArm.rotation.z=attackTimer>0?Math.sin((.48-attackTimer)*Math.PI*2)*.95:-.2;
+  if(dodgeTimer>0)player.rig.rotation.z=Math.sin((.42-dodgeTimer)/.42*Math.PI)*.25;
+  else player.rig.rotation.z=THREE.MathUtils.damp(player.rig.rotation.z,0,9,dt);
+}
+function updateBoss(dt){
+  if(bossHp<=0)return;
+  const toPlayer=tmpV.copy(player.root.position).sub(boss.root.position); toPlayer.y=0;
+  const dist=toPlayer.length();
+  if(dist>.001)boss.root.rotation.y=Math.atan2(toPlayer.x,toPlayer.z);
+  if(bossState==='stagger'){
+    bossStagger-=dt; boss.rig.rotation.x=-.16;
+    if(bossStagger<=0){bossState='approach';bossTimer=bossHp<180?.72:1.05;boss.rig.rotation.x=0;}
+  }else if(bossState==='approach'){
+    boss.rig.rotation.x=0;
+    if(dist>2.45){
+      const move=toPlayer.normalize();
+      boss.root.position.addScaledVector(move,(bossHp<180?2.5:1.8)*dt);
+    }else{
+      bossTimer-=dt;
+      if(bossTimer<=0){bossState='telegraph';bossTimer=bossHp<180?.58:.86;bossAttackDone=false;showCenter('危 險');}
+    }
+  }else if(bossState==='telegraph'){
+    bossTimer-=dt;
+    boss.rig.rotation.x=-.12-Math.sin(gameTime*18)*.055;
+    arenaRing.material.opacity=.26+Math.sin(gameTime*17)*.14;
+    if(bossTimer<=0){bossState='attack';bossTimer=bossHp<180?.52:.62;bossAttackDone=false;}
+  }else if(bossState==='attack'){
+    bossTimer-=dt;
+    boss.rig.rotation.x=.2+Math.sin((.62-bossTimer)*8)*.12;
+    boss.rightArm.rotation.z=-1.2+Math.sin((.62-bossTimer)*5)*.15;
+    if(!bossAttackDone&&bossTimer<(bossHp<180?.31:.36)){
+      bossAttackDone=true;
+      const current=tmpV.copy(player.root.position).sub(boss.root.position); current.y=0;
+      const d=current.length();
+      if(d<3.35)damagePlayer(bossHp<180?27:21);
+      // A second, wider phase-two sweep
+      if(bossHp<180&&d<4.1&&playerHp>0&&dodgeInvulnerable<=0&& !guardHeld)damagePlayer(9);
+    }
+    if(bossTimer<=0){bossState='recover';bossTimer=bossHp<180?.55:.82;boss.rightArm.rotation.z=0;}
+  }else if(bossState==='recover'){
+    bossTimer-=dt; boss.rig.rotation.x=THREE.MathUtils.damp(boss.rig.rotation.x,0,6,dt);
+    if(bossTimer<=0){bossState='approach';bossTimer=bossHp<180?.38:.7;}
+  }
+  arenaRing.position.x=boss.root.position.x;
+  arenaRing.position.z=boss.root.position.z;
+  const rage=bossHp<180?1.22:1;
+  boss.rig.scale.setScalar(1);
+  boss.leftLeg.rotation.x=Math.sin(gameTime*2)*.025;
+  boss.rightLeg.rotation.x=-Math.sin(gameTime*2)*.025;
+}
+function updateCamera(dt){
+  if(!camera||!player)return;
+  const distance=8.8;
+  const target=new THREE.Vector3(player.root.position.x,1.1,player.root.position.z);
+  const horizontal=Math.cos(cameraPitch)*distance;
+  const desired=new THREE.Vector3(
+    target.x+Math.sin(cameraYaw)*horizontal,
+    target.y+3.0+Math.sin(cameraPitch)*distance,
+    target.z+Math.cos(cameraYaw)*horizontal
+  );
+  camera.position.lerp(desired,1-Math.exp(-5.5*dt));
+  camera.lookAt(target.x,target.y+.2,target.z);
+}
+function updatePetals(dt){
+  if(!petals)return;
+  const attr=petals.geometry.attributes.position;
+  const v=petals.userData.velocities;
+  for(let i=0;i<v.length;i++){
+    let x=attr.array[i*3],y=attr.array[i*3+1],z=attr.array[i*3+2];
+    x+=v[i].x*dt+Math.sin(gameTime*.7+v[i].spin)*.14*dt;
+    y-=v[i].y*dt; z+=v[i].z*dt;
+    if(y<.1){y=9+Math.random()*4;x=(Math.random()-.5)*38;z=(Math.random()-.5)*38;}
+    if(Math.abs(x)>23)x*=-.8;
+    attr.array[i*3]=x;attr.array[i*3+1]=y;attr.array[i*3+2]=z;
+  }
+  attr.needsUpdate=true;
+}
+function loop(){
+  const dt=Math.min(clock.getDelta(),.04);
+  if(running&&!ended){
+    gameTime+=dt;
+    updatePlayer(dt);
+    updateBoss(dt);
+    updateHud();
+    updateCamera(dt);
+    if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)centerMessage.classList.remove('show');}
+    if(hitFlash>0)hitFlash-=dt;
+  }else updateCamera(dt);
+  updatePetals(dt);
+  if(renderer&&scene&&camera)renderer.render(scene,camera);
+}
+init();
+</script>
+</body>
+</html>
