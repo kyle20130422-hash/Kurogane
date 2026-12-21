@@ -118,6 +118,10 @@ let attackTimer = 0, attackCooldown = 0, attackStep = 0, comboWindow = 0;
 let dodgeTimer = 0, dodgeInvulnerable = 0, guardHeld = false, guardStart = 0;
 let bossState = 'approach', bossTimer = 1.3, bossAttackDone = false, bossStagger = 0;
 let messageTimer = 0, hitFlash = 0, gameTime = 0;
+let cameraShakeTimer = 0;
+const impactEffects=[];
+const sparkGeometry=new THREE.OctahedronGeometry(0.055,0);
+const sparkMaterial=new THREE.MeshBasicMaterial({color:0xffdf9e,transparent:true,opacity:1});
 const keys = Object.create(null);
 const worldUp = new THREE.Vector3(0,1,0);
 const tmpV = new THREE.Vector3();
@@ -153,11 +157,28 @@ function sphere(parent, mat, x,y,z,sx,sy=sx,sz=sx,segments=12) {
 function makeSword(parent, scale=1, swordMat=mats.blade) {
   const sword = new THREE.Group();
   parent.add(sword);
-  cylinder(sword,mats.black,0,-0.12*scale,0,0.045*scale,0.045*scale,0.34*scale,8);
-  cylinder(sword,mats.gold,0,0.07*scale,0,0.09*scale,0.09*scale,0.055*scale,8);
-  const blade = box(sword,swordMat,0,0.62*scale,0,0.075*scale,0.98*scale,0.025*scale);
-  blade.rotation.z=-0.015;
-  box(sword,mats.gold,0,0.13*scale,0,0.34*scale,0.045*scale,0.07*scale);
+  cylinder(sword,mats.black,0,-0.12*scale,0,0.048*scale,0.048*scale,0.36*scale,10);
+  // A subtly curved, tapered katana profile instead of a rectangular blade.
+  const bladeShape = new THREE.Shape();
+  bladeShape.moveTo(-0.052*scale,0.13*scale);
+  bladeShape.quadraticCurveTo(-0.045*scale,0.67*scale,0.105*scale,1.31*scale);
+  bladeShape.lineTo(0.018*scale,1.34*scale);
+  bladeShape.quadraticCurveTo(-0.005*scale,0.7*scale,-0.025*scale,0.13*scale);
+  bladeShape.closePath();
+  const bladeGeo = new THREE.ExtrudeGeometry(bladeShape,{depth:0.035*scale,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:0.008*scale,bevelThickness:0.008*scale});
+  const blade = new THREE.Mesh(bladeGeo,swordMat);
+  blade.position.z=-0.0175*scale;
+  blade.castShadow=true;
+  sword.add(blade);
+  cylinder(sword,mats.gold,0,0.09*scale,0,0.105*scale,0.105*scale,0.055*scale,10);
+  box(sword,mats.gold,0,0.12*scale,0,0.34*scale,0.045*scale,0.075*scale);
+  // Dark handle wrapping with small metal collars.
+  for(let i=0;i<5;i++){
+    const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.049*scale,0.008*scale,5,10),i%2===0?mats.gold:mats.red);
+    wrap.rotation.x=Math.PI/2;
+    wrap.position.y=(-0.22+i*0.052)*scale;
+    sword.add(wrap);
+  }
   sphere(sword,mats.gold,0,-0.31*scale,0,0.07*scale,0.07*scale,0.07*scale,8);
   return sword;
 }
@@ -169,32 +190,66 @@ function makeWarrior(isBoss=false) {
   const armorMat = isBoss ? mats.bossArmor : mats.armor;
   const clothMat = isBoss ? mats.red : mats.cloth;
   const skinMat = mats.skin;
-  // Legs, waist and torso
+
+  // Cloth silhouette, cuirass and layered lamellar chest plates.
   box(rig,clothMat,0,0.72,0,0.62,0.52,0.38);
   box(rig,armorMat,0,1.13,0,0.82,0.76,0.48);
   box(rig,mats.gold,0,0.91,0.255,0.72,0.105,0.045);
+  for(let row=0;row<4;row++){
+    const y=1.42-row*0.145;
+    const width=0.72-row*0.035;
+    box(rig,armorMat,0,y,0.274,width,0.09,0.055);
+    for(const side of [-1,1]){
+      sphere(rig,mats.gold,side*(width*0.42),y,0.31,0.025,0.025,0.018,6);
+    }
+  }
   box(rig,clothMat,0,0.48,0,0.76,0.28,0.5);
+  // Hanging kusazuri skirt plates.
+  for(let i=0;i<5;i++){
+    const x=(i-2)*0.145;
+    const plate=box(rig,armorMat,x,0.29,0.245,0.125,0.34,0.075);
+    plate.rotation.z=(i-2)*-0.035;
+    box(rig,mats.gold,x,0.39,0.29,0.105,0.025,0.018);
+  }
+
   const leftLeg = new THREE.Group(); leftLeg.position.set(-0.23,0.49,0); rig.add(leftLeg);
   const rightLeg = new THREE.Group(); rightLeg.position.set(0.23,0.49,0); rig.add(rightLeg);
   for(const leg of [leftLeg,rightLeg]){
     cylinder(leg,armorMat,0,-0.22,0,0.15,0.18,0.54,8);
     box(leg,mats.black,0,-0.49,0.07,0.29,0.13,0.43);
     box(leg,mats.gold,0,-0.1,0.16,0.23,0.07,0.04);
+    box(leg,clothMat,0,-0.23,0.12,0.22,0.22,0.055);
   }
-  // Shoulder plates and arms
+
+  // Layered shoulder guards, articulated upper arms and forearms.
   sphere(rig,armorMat,-0.49,1.34,0,0.29,0.22,0.28);
   sphere(rig,armorMat,0.49,1.34,0,0.29,0.22,0.28);
+  for(const side of [-1,1]){
+    for(let layer=0;layer<3;layer++){
+      const plate=sphere(rig,armorMat,side*(0.49+layer*0.035),1.28-layer*0.105,0.13,0.245-layer*0.025,0.09,0.23,8);
+      plate.rotation.z=side*-0.12;
+      box(rig,mats.gold,side*(0.49+layer*0.035),1.28-layer*0.105,0.326,0.27-layer*0.025,0.018,0.018);
+    }
+  }
   const leftArm = new THREE.Group(); leftArm.position.set(-0.53,1.31,0); rig.add(leftArm);
   const rightArm = new THREE.Group(); rightArm.position.set(0.53,1.31,0); rig.add(rightArm);
+  const leftForearm = new THREE.Group(); leftForearm.position.set(0,-0.45,0); leftArm.add(leftForearm);
+  const rightForearm = new THREE.Group(); rightForearm.position.set(0,-0.45,0); rightArm.add(rightForearm);
   for(const arm of [leftArm,rightArm]){
-    cylinder(arm,armorMat,0,-0.24,0,0.145,0.12,0.5,8);
-    sphere(arm,skinMat,0,-0.5,0.025,0.13,0.13,0.13,8);
+    cylinder(arm,armorMat,0,-0.22,0,0.145,0.12,0.45,8);
+    sphere(arm,armorMat,0,-0.43,0.02,0.15,0.14,0.14,8);
+  }
+  for(const forearm of [leftForearm,rightForearm]){
+    cylinder(forearm,armorMat,0,-0.17,0,0.12,0.105,0.36,8);
+    box(forearm,mats.gold,0,-0.12,0.112,0.21,0.045,0.025);
+    sphere(forearm,skinMat,0,-0.37,0.025,0.115,0.105,0.12,8);
   }
   box(rig,armorMat,0,1.49,0.27,0.76,0.14,0.07);
-  // Neck, mask and helmet
+  // Neck, face guard, helmet bowl and crest.
   cylinder(rig,skinMat,0,1.62,0,0.16,0.17,0.2,8);
   sphere(rig,skinMat,0,1.88,0.02,0.25,0.29,0.23,12);
   box(rig,mats.black,0,1.79,0.225,0.31,0.11,0.04);
+  box(rig,armorMat,0,1.67,0.19,0.34,0.18,0.16);
   box(rig,armorMat,0,2.12,0,0.6,0.2,0.52);
   const brim = cylinder(rig,armorMat,0,2.04,0,0.46,0.46,0.07,12);
   brim.scale.z=0.72;
@@ -206,16 +261,39 @@ function makeWarrior(isBoss=false) {
     for(let i=0;i<3;i++) box(rig,mats.gold,0,1.37-i*0.13,0.315,0.48-i*0.06,0.035,0.035);
     sphere(rig,mats.red,0,1.88,0.24,0.07,0.055,0.035,8);
   }else{
-    const knot=sphere(rig,mats.red,0,2.23,-0.2,0.19,0.15,0.19,8);
+    sphere(rig,mats.red,0,2.23,-0.2,0.19,0.15,0.19,8);
     box(rig,mats.red,0,1.14,-0.27,0.4,0.36,0.05);
+    for(let i=0;i<3;i++) box(rig,mats.gold,0,1.51-i*0.11,0.31,0.57-i*0.07,0.025,0.02);
   }
-  // Katana held in right hand
-  const sword = makeSword(rightArm,isBoss?1.22:1,isBoss?mats.gold:mats.blade);
-  sword.position.set(0.02,-0.52,0.07);
+
+  // Katana is attached to the wrist joint so the elbow and blade animate together.
+  const sword = makeSword(rightForearm,isBoss?1.22:1,isBoss?mats.gold:mats.blade);
+  sword.position.set(0,-0.38,0.075);
   sword.rotation.x=0.86;
   sword.rotation.z=-0.1;
+
+  // A curved translucent blade trail, shown only during the strike portion.
+  const slashShape = new THREE.Shape();
+  const slashOuter=2.25, slashInner=1.55, slashStart=-1.18, slashEnd=1.18;
+  slashShape.moveTo(Math.cos(slashStart)*slashOuter,Math.sin(slashStart)*slashOuter);
+  for(let i=1;i<=24;i++){
+    const a=slashStart+(slashEnd-slashStart)*i/24;
+    slashShape.lineTo(Math.cos(a)*slashOuter,Math.sin(a)*slashOuter);
+  }
+  for(let i=24;i>=0;i--){
+    const a=slashStart+(slashEnd-slashStart)*i/24;
+    slashShape.lineTo(Math.cos(a)*slashInner,Math.sin(a)*slashInner);
+  }
+  slashShape.closePath();
+  const slashMat=new THREE.MeshBasicMaterial({color:0xd9efff,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
+  const slash=new THREE.Mesh(new THREE.ShapeGeometry(slashShape,32),slashMat);
+  slash.position.set(0,1.25,0.86);
+  slash.renderOrder=4;
+  root.add(slash);
+  slash.visible=false;
+
   root.scale.setScalar(scale);
-  return {root,rig,leftArm,rightArm,leftLeg,rightLeg,sword,scale};
+  return {root,rig,leftArm,rightArm,leftForearm,rightForearm,leftLeg,rightLeg,sword,slash,slashTimer:0,scale};
 }
 function createEnvironment(){
   scene = new THREE.Scene();
@@ -415,8 +493,13 @@ function attack(){
   if(comboWindow<=0)attackStep=0;
   attackStep=(attackStep%3)+1;
   comboWindow=1.05;
-  attackTimer=.48;
-  attackCooldown=.31;
+  attackTimer=.62;
+  attackCooldown=.36;
+  player.hitApplied=false;
+  player.slashTimer=.38;
+  player.slash.visible=true;
+  player.slash.material.color.setHex(attackStep===3?0xffc47c:attackStep===2?0xa9dfff:0xe7f5ff);
+  player.slash.rotation.z=attackStep===1?-0.28:attackStep===2?0.42:0;
   stamina=Math.max(0,stamina-8);
   const toBoss=tmpV.copy(boss.root.position).sub(player.root.position); toBoss.y=0;
   if(toBoss.length()<8)player.root.rotation.y=Math.atan2(toBoss.x,toBoss.z);
@@ -441,6 +524,33 @@ function dodge(){
   }else dir.normalize();
   player.dodgeDirection=dir;
 }
+function spawnImpact(position){
+  for(let i=0;i<11;i++){
+    const mesh=new THREE.Mesh(sparkGeometry,sparkMaterial);
+    mesh.position.copy(position);
+    mesh.position.y+=0.85+Math.random()*.75;
+    scene.add(mesh);
+    const velocity=new THREE.Vector3((Math.random()-.5)*5,1.5+Math.random()*4,(Math.random()-.5)*5);
+    impactEffects.push({mesh,velocity,life:.28+Math.random()*.2,maxLife:.48});
+  }
+}
+function updateImpactEffects(dt){
+  for(let i=impactEffects.length-1;i>=0;i--){
+    const p=impactEffects[i];
+    p.life-=dt;
+    p.velocity.y-=9*dt;
+    p.mesh.position.addScaledVector(p.velocity,dt);
+    p.mesh.rotation.x+=dt*9;
+    p.mesh.rotation.y+=dt*13;
+    const fade=Math.max(0,p.life/p.maxLife);
+    p.mesh.scale.setScalar(.45+fade*.75);
+    p.mesh.material.opacity=fade;
+    if(p.life<=0){
+      scene.remove(p.mesh);
+      impactEffects.splice(i,1);
+    }
+  }
+}
 function damagePlayer(amount){
   if(dodgeInvulnerable>0)return;
   if(guardHeld&&stamina>0){
@@ -456,12 +566,16 @@ function damagePlayer(amount){
     showCenter('格 擋');
   }else showCenter('受 擊');
   playerHp=Math.max(0,playerHp-amount);
+  cameraShakeTimer=.22;
+  if(playerHp>0)spawnImpact(player.root.position.clone().add(new THREE.Vector3(0,1.25,0)));
   hitFlash=.2;
   if(playerHp<=0)finish(false);
 }
 function damageBoss(amount){
   if(ended)return;
   bossHp=Math.max(0,bossHp-amount);
+  cameraShakeTimer=.18;
+  spawnImpact(boss.root.position.clone().add(new THREE.Vector3(0,1.35,0)));
   bossState='stagger'; bossStagger=bossHp<180?.42:.32; bossTimer=bossStagger;
   showCenter('命 中');
   if(bossHp<=0)finish(true);
@@ -494,18 +608,18 @@ function updatePlayer(dt){
   if(!guardHeld)stamina=Math.min(100,stamina+18*dt);
   if(guardHeld)stamina=Math.max(0,stamina-5*dt);
   if(stamina<=0)guardHeld=false;
+
   if(attackTimer>0){
-    const before=attackTimer;
     attackTimer=Math.max(0,attackTimer-dt);
-    const elapsed=.48-attackTimer;
-    if(elapsed>.17&&elapsed<.17+dt+.025&& !player.hitApplied){
+    const elapsed=.62-attackTimer;
+    if(elapsed>.285&&elapsed<.285+dt+.025&&!player.hitApplied){
       player.hitApplied=true;
       const toBoss=tmpV.copy(boss.root.position).sub(player.root.position); toBoss.y=0;
       const dist=toBoss.length();
       const forward=new THREE.Vector3(Math.sin(player.root.rotation.y),0,Math.cos(player.root.rotation.y));
       const facing=forward.dot(toBoss.clone().normalize());
-      if(dist<3.65&&facing>.22){
-        damageBoss(attackStep===3?58:attackStep===2?44:34);
+      if(dist<3.85&&facing>.18){
+        damageBoss(attackStep===3?62:attackStep===2?47:36);
       }
     }
     if(attackTimer===0)player.hitApplied=false;
@@ -521,7 +635,7 @@ function updatePlayer(dt){
   if(move.lengthSq()>0)move.normalize();
   let speed=keys.ShiftLeft||keys.ShiftRight?7.1:4.65;
   if(guardHeld)speed*=.48;
-  if(attackTimer>0)speed*=.52;
+  if(attackTimer>0)speed*=.42;
   if(dodgeTimer>0&&player.dodgeDirection){
     player.root.position.addScaledVector(player.dodgeDirection,11.5*dt);
   }else player.root.position.addScaledVector(move,speed*dt);
@@ -530,13 +644,72 @@ function updatePlayer(dt){
   if(move.lengthSq()>.01&&!guardHeld&&attackTimer<=0&&!dodgeTimer){
     player.root.rotation.y=Math.atan2(move.x,move.z);
   }
+
+  // Readable three-stage katana choreography: chamber, strike and recovery.
+  let armZ=-0.18, armX=-0.08, foreZ=0.05, foreX=0.02, torsoTwist=0;
+  if(attackTimer>0){
+    const phase=(.62-attackTimer)/.62;
+    const windZ=attackStep===2?-0.82:attackStep===3?0.82:0.68;
+    const hitZ=attackStep===2?1.12:attackStep===3?-1.42:-1.22;
+    const windX=attackStep===3?-0.5:-0.28;
+    const hitX=attackStep===3?0.42:0.12;
+    const windFore=attackStep===2?0.48:-0.42;
+    const hitFore=attackStep===3?0.9:0.62;
+    if(phase<0.34){
+      const t=phase/0.34, e=t*t*(3-2*t);
+      armZ=THREE.MathUtils.lerp(-0.18,windZ,e);
+      armX=THREE.MathUtils.lerp(-0.08,windX,e);
+      foreZ=THREE.MathUtils.lerp(0.05,windFore,e);
+      foreX=THREE.MathUtils.lerp(0.02,-0.32,e);
+      torsoTwist=THREE.MathUtils.lerp(0,attackStep===2?-.3:.24,e);
+    }else if(phase<0.76){
+      const t=(phase-0.34)/0.42, e=t*t*(3-2*t);
+      armZ=THREE.MathUtils.lerp(windZ,hitZ,e);
+      armX=THREE.MathUtils.lerp(windX,hitX,e);
+      foreZ=THREE.MathUtils.lerp(windFore,hitFore,e);
+      foreX=THREE.MathUtils.lerp(-0.32,0.48,e);
+      torsoTwist=THREE.MathUtils.lerp(attackStep===2?-.3:.24,attackStep===2?.28:-.2,e);
+    }else{
+      const t=(phase-0.76)/0.24, e=t*t*(3-2*t);
+      armZ=THREE.MathUtils.lerp(hitZ,-0.18,e);
+      armX=THREE.MathUtils.lerp(hitX,-0.08,e);
+      foreZ=THREE.MathUtils.lerp(hitFore,0.05,e);
+      foreX=THREE.MathUtils.lerp(0.48,0.02,e);
+      torsoTwist=THREE.MathUtils.lerp(attackStep===2?.28:-.2,0,e);
+    }
+    if(player.slashTimer>0){
+      player.slashTimer=Math.max(0,player.slashTimer-dt);
+      const fade=player.slashTimer/.38;
+      player.slash.material.opacity=Math.sin(Math.min(1,fade*1.35)*Math.PI*.5)*.78;
+      player.slash.scale.setScalar(.9+(1-fade)*.2);
+      player.slash.visible=true;
+    }else player.slash.visible=false;
+  }else{
+    player.slashTimer=0;
+    player.slash.visible=false;
+    if(guardHeld){
+      armZ=-.62; armX=-.38; foreZ=.18; foreX=-.42;
+    }else if(dodgeTimer>0){
+      armZ=-.4; armX=.4; foreZ=.25;
+    }else if(move.lengthSq()>.01){
+      armX=Math.sin(gameTime*9)*.12;
+      foreX=-.08;
+    }
+    torsoTwist=0;
+  }
+  player.rightArm.rotation.z=armZ;
+  player.rightArm.rotation.x=armX;
+  player.rightForearm.rotation.z=foreZ;
+  player.rightForearm.rotation.x=foreX;
+  player.leftArm.rotation.x=guardHeld?-.72:(move.lengthSq()>.01?Math.sin(gameTime*9+Math.PI)*.16:0);
+  player.leftArm.rotation.z=guardHeld?.42:0;
+  player.leftForearm.rotation.x=guardHeld?-.35:0;
+  player.rig.rotation.y=THREE.MathUtils.damp(player.rig.rotation.y,torsoTwist,10,dt);
+
   const t=gameTime;
   player.rig.position.y=Math.sin(t*9)*.025*(move.lengthSq()>.01?1:0.25);
   player.leftLeg.rotation.x=move.lengthSq()>.01?Math.sin(t*9)*.48:0;
   player.rightLeg.rotation.x=move.lengthSq()>.01?-Math.sin(t*9)*.48:0;
-  player.leftArm.rotation.x=guardHeld?-.3:0;
-  player.rightArm.rotation.x=attackTimer>0?-.8+Math.sin((.48-attackTimer)*Math.PI*3)*.9:guardHeld?-.6:0;
-  player.rightArm.rotation.z=attackTimer>0?Math.sin((.48-attackTimer)*Math.PI*2)*.95:-.2;
   if(dodgeTimer>0)player.rig.rotation.z=Math.sin((.42-dodgeTimer)/.42*Math.PI)*.25;
   else player.rig.rotation.z=THREE.MathUtils.damp(player.rig.rotation.z,0,9,dt);
 }
@@ -546,8 +719,8 @@ function updateBoss(dt){
   const dist=toPlayer.length();
   if(dist>.001)boss.root.rotation.y=Math.atan2(toPlayer.x,toPlayer.z);
   if(bossState==='stagger'){
-    bossStagger-=dt; boss.rig.rotation.x=-.16;
-    if(bossStagger<=0){bossState='approach';bossTimer=bossHp<180?.72:1.05;boss.rig.rotation.x=0;}
+    bossStagger-=dt; boss.rig.rotation.x=-.16; boss.rightArm.rotation.z=.35; boss.rightForearm.rotation.z=.42;
+    if(bossStagger<=0){bossState='approach';bossTimer=bossHp<180?.72:1.05;boss.rig.rotation.x=0; boss.rightArm.rotation.z=0; boss.rightForearm.rotation.z=0;}
   }else if(bossState==='approach'){
     boss.rig.rotation.x=0;
     if(dist>2.45){
@@ -565,7 +738,8 @@ function updateBoss(dt){
   }else if(bossState==='attack'){
     bossTimer-=dt;
     boss.rig.rotation.x=.2+Math.sin((.62-bossTimer)*8)*.12;
-    boss.rightArm.rotation.z=-1.2+Math.sin((.62-bossTimer)*5)*.15;
+    boss.rightArm.rotation.z=-1.05+Math.sin((.62-bossTimer)*5)*.15;
+    boss.rightForearm.rotation.z=-0.78+Math.sin((.62-bossTimer)*7)*.12;
     if(!bossAttackDone&&bossTimer<(bossHp<180?.31:.36)){
       bossAttackDone=true;
       const current=tmpV.copy(player.root.position).sub(boss.root.position); current.y=0;
@@ -574,7 +748,7 @@ function updateBoss(dt){
       // A second, wider phase-two sweep
       if(bossHp<180&&d<4.1&&playerHp>0&&dodgeInvulnerable<=0&& !guardHeld)damagePlayer(9);
     }
-    if(bossTimer<=0){bossState='recover';bossTimer=bossHp<180?.55:.82;boss.rightArm.rotation.z=0;}
+    if(bossTimer<=0){bossState='recover';bossTimer=bossHp<180?.55:.82;boss.rightArm.rotation.z=0;boss.rightForearm.rotation.z=0;}
   }else if(bossState==='recover'){
     bossTimer-=dt; boss.rig.rotation.x=THREE.MathUtils.damp(boss.rig.rotation.x,0,6,dt);
     if(bossTimer<=0){bossState='approach';bossTimer=bossHp<180?.38:.7;}
@@ -596,6 +770,12 @@ function updateCamera(dt){
     target.y+3.0+Math.sin(cameraPitch)*distance,
     target.z+Math.cos(cameraYaw)*horizontal
   );
+  if(cameraShakeTimer>0){
+    const strength=Math.min(1,cameraShakeTimer/.22)*.16;
+    desired.x+=Math.sin(gameTime*91)*strength;
+    desired.y+=Math.cos(gameTime*73)*strength*.55;
+    cameraShakeTimer=Math.max(0,cameraShakeTimer-dt);
+  }
   camera.position.lerp(desired,1-Math.exp(-5.5*dt));
   camera.lookAt(target.x,target.y+.2,target.z);
 }
@@ -625,6 +805,7 @@ function loop(){
     if(hitFlash>0)hitFlash-=dt;
   }else updateCamera(dt);
   updatePetals(dt);
+  updateImpactEffects(dt);
   if(renderer&&scene&&camera)renderer.render(scene,camera);
 }
 init();
