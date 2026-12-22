@@ -1,9 +1,10 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/world/sakuracho_test_arena_art.gd" id="2_art"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/world/rest_shrine.tscn" id="4_shrine"]
+[ext_resource type="Script" path="res://scripts/ui/heart_health_display.gd" id="5_hearts"]
 
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(2600, 100)
@@ -103,22 +104,22 @@ theme_override_colors/font_color = Color(0.92, 0.84, 0.70, 1)
 theme_override_font_sizes/font_size = 28
 text = "KUROGANE — 戰鬥測試場"
 
-[node name="PlayerHealth" type="ProgressBar" parent="HUD/Panel"]
+[node name="PlayerHearts" type="Control" parent="HUD/Panel"]
 offset_left = 32.0
-offset_top = 72.0
-offset_right = 392.0
-offset_bottom = 96.0
-show_percentage = false
-value = 100.0
+offset_top = 68.0
+offset_right = 236.0
+offset_bottom = 108.0
+custom_minimum_size = Vector2(200, 38)
+script = ExtResource("5_hearts")
 
 [node name="PlayerHealthText" type="Label" parent="HUD/Panel"]
 offset_left = 32.0
-offset_top = 101.0
-offset_right = 520.0
-offset_bottom = 130.0
+offset_top = 110.0
+offset_right = 260.0
+offset_bottom = 139.0
 theme_override_colors/font_color = Color(0.91, 0.87, 0.78, 1)
 theme_override_font_sizes/font_size = 18
-text = "生命 100 / 100　靈息 3 / 3"
+text = "靈息　3 / 3"
 
 [node name="BossTitle" type="Label" parent="HUD/Panel"]
 anchor_left = 1.0
