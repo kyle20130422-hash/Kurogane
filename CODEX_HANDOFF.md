@@ -409,3 +409,17 @@ Steam 是成品發行平台，不是目前開發起點。最後成品必須有�
 - `game/scenes/player/player.tscn` 的 Player collision mask 已加入 Boss layer（mask = 5），使玩家與一般地形和 Boss 都能發生物理碰撞。
 - 這仍然不是 Sprite sheet 或真正逐格動畫。視覺呈現是 GDScript 向量繪圖，之後要以正式原創透明 Sprite sheet 取代，不應重寫 controller。
 - 這些後續變更也尚未經 Godot 4.8 parser／執行器驗證。
+
+
+### 13.2 玩家逐顆心格生命系統（2026-12-22）
+
+已新增並接上測試場：
+- `game/scripts/ui/heart_health_display.gd`：以程式繪製逐顆心格 UI，滿心為紅色、空心為暗色；不依賴圖片檔。
+- `game/scripts/player/player_controller.gd`：玩家生命由 100 點改為預設 5 顆心；`maximum_health = 5`、`heal_amount = 1)。一般 Boss 攻擊扣 1 顆，重型招式扣 2 顆。
+- `game/scripts/world/main.gd`、`game/scenes/main.tscn`：左上角 PlayerHealth 數值條已替換為 PlayerHearts；靈息數仍以文字顯示，Boss 血量仍使用數值條。
+- `game/scripts/bosses/boss_controller.gd`：Boss 攻擊傷害改為以心格為單位；強力招式可扣 2 顆。
+- `game/TEST_ARENA_GUIDE.md`、`game/README.md`：已記錄生命規則。
+
+當前規則：初始 5 顆心；一般受擊扣 1 顆，重型攻擊扣 2 顆；三格靈息可各消耗一次，治療施放約 0.72 秒，每次補 1 顆心；息燈補滿生命和靈息。心格圖形是程式繪圖 UI，不是圖片 Sprite。
+
+本次只確認檔案已寫入 GitHub。Godot 4.8 parser、執行和 Windows build 尚未通過實際驗證。Codex 必須確認心格 UI 顯示位置、滿／空狀態、受傷扣心、治療補心、死亡與息燈重置。
