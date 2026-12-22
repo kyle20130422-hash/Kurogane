@@ -25,7 +25,7 @@ func _draw() -> void:
 
 	# Distant town silhouettes.
 	for x in range(80, 2450, 360):
-		var base_y: float = 810.0 + float((x / 360) % 2) * 18.0
+		var base_y: float = 810.0 + float(int(x / 360) % 2) * 18.0
 		var width: float = 210.0
 		draw_rect(Rect2(x, base_y - 180.0, width, 180.0), Color(0.075, 0.075, 0.095, 1.0))
 		draw_colored_polygon(PackedVector2Array([
