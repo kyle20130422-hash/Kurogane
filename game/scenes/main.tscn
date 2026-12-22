@@ -1,75 +1,165 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=9 format=3]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/world/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/world/sakuracho_test_arena_art.gd" id="2_art"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/world/rest_shrine.tscn" id="4_shrine"]
 
-[node name="Kurogane" type="Control"]
+[sub_resource type="RectangleShape2D" id="FloorShape"]
+size = Vector2(2600, 100)
+
+[sub_resource type="RectangleShape2D" id="PlatformShapeA"]
+size = Vector2(300, 26)
+
+[sub_resource type="RectangleShape2D" id="PlatformShapeB"]
+size = Vector2(270, 26)
+
+[sub_resource type="RectangleShape2D" id="PlatformShapeC"]
+size = Vector2(250, 26)
+
+[node name="KuroganeTestArena" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="Backdrop" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("2_art")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Ground" type="StaticBody2D" parent="World"]
+position = Vector2(1200, 950)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ground"]
+shape = SubResource("FloorShape")
+
+[node name="PlatformA" type="StaticBody2D" parent="World"]
+position = Vector2(820, 790)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/PlatformA"]
+shape = SubResource("PlatformShapeA")
+
+[node name="PlatformB" type="StaticBody2D" parent="World"]
+position = Vector2(1240, 735)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/PlatformB"]
+shape = SubResource("PlatformShapeB")
+
+[node name="PlatformC" type="StaticBody2D" parent="World"]
+position = Vector2(1830, 800)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/PlatformC"]
+shape = SubResource("PlatformShapeC")
+
+[node name="Actors" type="Node2D" parent="."]
+
+[node name="BossContainer" type="Node2D" parent="."]
+
+[node name="Shrine" parent="." instance=ExtResource("4_shrine")]
+position = Vector2(540, 850)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="Control" parent="HUD"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_main")
 
-[node name="Backdrop" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.055, 0.047, 0.07, 1)
+[node name="GameTitle" type="Label" parent="HUD/Panel"]
+offset_left = 32.0
+offset_top = 22.0
+offset_right = 620.0
+offset_bottom = 58.0
+theme_override_colors/font_color = Color(0.92, 0.84, 0.70, 1)
+theme_override_font_sizes/font_size = 28
+text = "KUROGANE — 戰鬥測試場"
 
-[node name="Title" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.38
-anchor_right = 0.5
-anchor_bottom = 0.38
-offset_left = -360.0
-offset_top = -50.0
-offset_right = 360.0
-offset_bottom = 50.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.91, 0.82, 0.67, 1)
-theme_override_font_sizes/font_size = 72
-text = "KUROGANE"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="PlayerHealth" type="ProgressBar" parent="HUD/Panel"]
+offset_left = 32.0
+offset_top = 72.0
+offset_right = 392.0
+offset_bottom = 96.0
+show_percentage = false
+value = 100.0
 
-[node name="Subtitle" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.51
-anchor_right = 0.5
-anchor_bottom = 0.51
-offset_left = -420.0
-offset_top = -22.0
-offset_right = 420.0
-offset_bottom = 22.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.76, 0.66, 0.55, 1)
-theme_override_font_sizes/font_size = 24
-text = "黒鉄  ·  THE WAY OF THE BLADE"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Status" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.63
-anchor_right = 0.5
-anchor_bottom = 0.63
-offset_left = -480.0
-offset_top = -18.0
-offset_right = 480.0
-offset_bottom = 18.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.65, 0.62, 0.59, 1)
+[node name="PlayerHealthText" type="Label" parent="HUD/Panel"]
+offset_left = 32.0
+offset_top = 101.0
+offset_right = 520.0
+offset_bottom = 130.0
+theme_override_colors/font_color = Color(0.91, 0.87, 0.78, 1)
 theme_override_font_sizes/font_size = 18
-text = "GODOT PRODUCTION PROJECT · FOUNDATION STAGE"
-horizontal_alignment = 1
-vertical_alignment = 1
+text = "生命 100 / 100　靈息 3 / 3"
+
+[node name="BossTitle" type="Label" parent="HUD/Panel"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -510.0
+offset_top = 22.0
+offset_right = -32.0
+offset_bottom = 58.0
+theme_override_colors/font_color = Color(0.94, 0.72, 0.58, 1)
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 2
+text = "龍獅雙瑞"
+
+[node name="BossHealth" type="ProgressBar" parent="HUD/Panel"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -510.0
+offset_top = 72.0
+offset_right = -32.0
+offset_bottom = 96.0
+show_percentage = false
+value = 100.0
+
+[node name="BossHealthText" type="Label" parent="HUD/Panel"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -510.0
+offset_top = 101.0
+offset_right = -32.0
+offset_bottom = 130.0
+theme_override_colors/font_color = Color(0.91, 0.87, 0.78, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 2
+text = "300 / 300"
+
+[node name="Help" type="Label" parent="HUD/Panel"]
+offset_left = 32.0
+offset_top = 151.0
+offset_right = 1580.0
+offset_bottom = 184.0
+theme_override_colors/font_color = Color(0.84, 0.81, 0.73, 1)
+theme_override_font_sizes/font_size = 18
+text = "移動 A/D 或方向鍵　跳躍 Space　刀擊 J／左鍵　閃避 Shift　彈刀 K／右鍵　治療 Q　息燈 E"
+
+[node name="Status" type="Label" parent="HUD/Panel"]
+offset_left = 32.0
+offset_top = 190.0
+offset_right = 1400.0
+offset_bottom = 225.0
+theme_override_colors/font_color = Color(0.91, 0.72, 0.40, 1)
+theme_override_font_sizes/font_size = 18
+text = "開發測試場｜暫代向量圖形，非正式美術"
+
+[node name="SelectionHelp" type="Label" parent="HUD/Panel"]
+offset_left = 32.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -58.0
+offset_right = 950.0
+offset_bottom = -24.0
+theme_override_colors/font_color = Color(0.82, 0.79, 0.71, 1)
+theme_override_font_sizes/font_size = 18
+text = "1 龍獅雙瑞　2 天狗　3 橋姬　｜　R 重置戰鬥　｜　請走近 Boss 後再攻擊"
