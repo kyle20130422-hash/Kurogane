@@ -71,7 +71,7 @@ func _select_boss(index: int) -> void:
 
 	active_boss = BOSS_SCENES[selected_boss].instantiate() as CharacterBody2D
 	boss_container.add_child(active_boss)
-	active_boss.global_position = Vector2(1510, 850)
+	active_boss.global_position = Vector2(1510, 825)
 	active_boss.connect("defeated", Callable(self, "_on_boss_defeated"))
 	status_label.text = "已切換測試對象：" + str(active_boss.call("get_boss_display_name"))
 	_status_timer = 2.5
@@ -80,9 +80,7 @@ func _select_boss(index: int) -> void:
 
 func _restart_encounter() -> void:
 	if is_instance_valid(player):
-		player.call("rest_at_shrine", shrine.global_position + Vector2(0, -54))
-		player.global_position = shrine.global_position + Vector2(0, -54)
-		player.velocity = Vector2.ZERO
+		player.call("reset_for_test", shrine.global_position + Vector2(0, -54))
 	_select_boss(selected_boss)
 	status_label.text = "測試已重置"
 	_status_timer = 2.0
