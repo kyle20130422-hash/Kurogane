@@ -32,39 +32,70 @@ jobs:
           use-dotnet: false
           include-templates: true
 
+      - name: Locate Godot console executable
+        id: godot
+        shell: pwsh
+        run: |
+          $godot = Join-Path $env:USERPROFILE "godot/Godot_v4.8-stable_win64_console.exe"
+          if (-not (Test-Path $godot)) {
+            throw "Godot console executable not found: $godot"
+          }
+          "path=$godot" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Using Godot console executable: $godot"
+
       - name: Verify engine version
         shell: pwsh
         run: |
-          $version = godot --version
-          Write-Host "Godot: $version"
-          if ($version -notmatch "^4\.8") {
-            throw "Expected Godot 4.8 Standard; received $version"
+          $version = & "${{ steps.godot.outputs.path }}" --version 2>&1
+          $exitCode = $LASTEXITCODE
+          $version | ForEach-Object { Write-Host $_ }
+          if ($exitCode -ne 0 -or ($version -join " ") -notmatch "^4\.8") {
+            throw "Expected Godot 4.8 Standard; received $version (exit $exitCode)
           }
 
       - name: Import and parse project
         shell: pwsh
         run: |
-          godot --headless --path game --editor --quit
-          if ($LASTEXITCODE -ne 0) {
-            throw "Godot project import/editor validation failed."
+          $output = & "${{ steps.godot.outputs.path }}" --headless --path game --editor --quit 2>&1
+          $exitCode = $LASTEXITCODE
+          $output | ForEach-Object { Write-Host $_ }
+          if ($exitCode -ne 0) {
+            throw "Godot project import/editor validation failed (exit $exitCode)."
           }
 
       - name: Smoke-test main scene
         shell: pwsh
         run: |
-          godot --headless --path game --quit-after 3
-          if ($LASTEXITCODE -ne 0) {
-            throw "The main scene failed to start in headless mode."
+          $output = & "${{ steps.godot.outputs.path }}" --headless --path game --quit-after 3 2>&1
+          $exitCode = $LASTEXITCODE
+          $output | ForEach-Object { Write-Host $_ }
+          if ($exitCode -ne 0) {
+            throw "The main scene failed to start in headless mode (exit $exitCode)."
           }
 
       - name: Export Windows x64 test build
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path "game/builds/windows" | Out-Null
-          godot --headless --path game --export-release "Windows Desktop" "builds/windows/Kurogane.exe"
-          if ($LASTEXITCODE -ne 0) {
-            throw "Windows export failed."
+          $output = & "${{ steps.godot.outputs.path }}" --headless --path game --export-release "Windows Desktop" "builds/windows/Kurogane.exe" 2>&1
+          $exitCode = $LASTEXITCODE
+          $output | ForEach-Object { Write-Host $_ }
+          if ($exitCode -ne 0) {
+            throw "Windows export failed (exit $exitCode)."
           }
+          if (-not (Test-Path "game/builds/windows/Kurogane.exe")) {
+            throw "Kurogane.exe was not produced."
+          }
+          if (-not (Test-Path "game/builds/windows/Kurogane.pck")) {
+            throw "Kurogane.pck was not produced."
+          }
+          @"
+          KUROGANE - Windows x64 automated test build
+          Engine: Godot 4.8 Standard
+          This artifact confirms project import, main-scene smoke test and Windows export.
+          It is an early development build, not a finished game or Steam release.
+          Launch Kurogane.exe. Report visual, control, audio or gameplay problems.
+          "@ | Set-Content -Encoding UTF8 "game/builds/windows/TEST-BUILD-NOTES.txt"
           if (-not (Test-Path "game/builds/windows/Kurogane.exe")) {
             throw "Kurogane.exe was not produced."
           }
