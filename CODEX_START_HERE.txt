@@ -1,24 +1,22 @@
 KUROGANE Codex 接手任務 — 最新 GitHub 版本
 
-請先同步 kyle20130422-hash/Kurogane 的 main 分支，再讀取根目錄 AGENTS.md 與 CODEX_HANDOFF.md（包括第 13、13.1 節）。不要依照舊對話快照操作，也不要重新產生已存在的檔案。
+請同步 kyle20130422-hash/Kurogane 的 main 分支，先讀取 AGENTS.md、CODEX_HANDOFF.md（包括第 13.2 節）與 game/TEST_ARENA_GUIDE.md。不要重寫已存在的控制器或戰鬥系統。
 
-目前 game/ 已包含：
-- PlayerController：左右移動、跳躍、Coyote Time、Jump Buffer、短按跳躍控制、地面閃避、三段刀擊、彈刀、治療、生命、受擊、死亡重生、測試重置。
-- Player placeholder pose：待機、跑步、跳躍／下落、閃避、三段攻擊、彈刀、治療、受擊等程式化姿勢；尚非正式 sprite sheet。
-- InputSetup：鍵盤、滑鼠和控制器預設輸入映射。
-- BossController：預警、攻擊、恢復、失衡、敗北狀態，半血第二階段。
-- Boss profiles：龍獅雙瑞、天狗、橋姬。
-- Main Scene：開發戰鬥測試場；數字鍵 1–3 切換 Boss，R 重置，E 在息燈補血及記錄重生點。
-- 角色、Boss、背景、息燈全是程式向量 placeholder，這輪沒有生成任何圖片。
+最新新增的玩家生命系統：
+- game/scripts/ui/heart_health_display.gd：程式繪製逐顆滿心／空心 UI，不用圖片資源。
+- 玩家預設 5 顆心；一般 Boss 命中扣 1 顆，重型招式扣 2 顆。
+- 治療一次補 1 顆，需施放時間並消耗 1 格靈息；目前有 3 格靈息。
+- 息燈補滿生命與靈息。
+- Boss 仍保留獨立數值生命條。
+- 所有 Boss、玩家和場景圖形仍是程式向量 placeholder，沒有生成正式 sprite sheet。
 
-請執行以下真正驗證，不要只靜態看程式：
-1. 檢查工作樹與檔案路徑、場景資源引用和 load_steps。
-2. 用 Godot 4.8 Standard：--headless --path game --editor --quit。
-3. 用 Godot 4.8 Standard：--headless --path game --quit-after 3。
-4. 修正所有 parser、scene load、型別、物理與 UI 錯誤，但不可刪除既有玩法來換取成功。
-5. 確認玩家可與地面、平台及 Boss 正確碰撞；玩家能左右移動、跳、閃避、三連擊、彈刀、治療；R 在死亡後仍能重置。
-6. 確認 Boss 會在玩家靠近時攻擊，預警清楚；攻擊可透過跳躍／閃避／彈刀處理。
-7. 修正 .github/workflows/godot-windows-build.yml 的 console executable 與 exit code 捕捉，再執行 Windows export。
-8. 只有當 EXE/PCK 確實產生、artifact 確實上傳，才交付 Windows 測試版。
+請優先完成真正 Godot 4.8 Standard 驗證：
+1. headless import：--headless --path game --editor --quit。
+2. main scene smoke test：--headless --path game --quit-after 3。
+3. 修正所有 parser、scene load、型別與 UI 路徑問題。
+4. 在視覺模式確認五顆心格的間距、滿心／空心、受擊扣心、治療補心、死亡重生與息燈補滿。
+5. 確認一般 Boss 招式扣一顆、重型招式扣兩顆，無敵時間不會重複扣心。
+6. 修復 Windows Godot Console workflow，成功匯出 EXE/PCK 並上傳 artifact。
+7. 不得將「提交 GitHub」說成已測試或已可玩；只有真實 build 成功才交付測試檔。
 
-目前只確認程式已寫入 GitHub。Godot parser、實際遊玩和 Windows export 尚未確認。測試場不是正式 SK-01 或 SK-06，向量 placeholder 不是最終美術。
+完成驗證後，再開始下一階段：正式 hitbox／hurtbox 戰鬥判定與一隻一般敵人。
