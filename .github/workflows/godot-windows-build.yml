@@ -20,7 +20,7 @@ jobs:
   windows-test-build:
     name: Import, smoke-check and export Windows
     runs-on: windows-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -32,51 +32,87 @@ jobs:
           use-dotnet: false
           include-templates: true
 
-      - name: Locate Godot executable
+      - name: Locate Godot console executable
         id: godot
         shell: pwsh
         run: |
-          $godot = Join-Path $env:USERPROFILE "godot/Godot_v4.8-stable_win64.exe"
-          if (-not (Test-Path $godot)) {
-            throw "Godot executable not found: $godot"
+          $godotDirectory = Join-Path $env:USERPROFILE "godot"
+          $console = Join-Path $godotDirectory "Godot_v4.8-stable_win64_console.exe"
+          $archive = Join-Path $env:USERPROFILE "downloads/Godot_v4.8-stable_win64.exe.zip"
+          $archiveUrl = "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip"
+
+          if (-not (Test-Path $console)) {
+            Write-Host "Godot setup action did not leave the console executable in the install folder."
+
+            if (-not (Test-Path $archive)) {
+              New-Item -ItemType Directory -Force -Path (Split-Path $archive) | Out-Null
+              Write-Host "Downloading the official Godot 4.8 Standard archive to recover its console executable."
+              Invoke-WebRequest -Uri $archiveUrl -OutFile $archive
+            }
+
+            Expand-Archive -LiteralPath $archive -DestinationPath $godotDirectory -Force
           }
-          "path=$godot" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          Write-Host "Using Godot 4.8 Standard: $godot"
+
+          if (-not (Test-Path $console)) {
+            throw "Godot 4.8 console executable was not found after recovery: $console"
+          }
+
+          $versionOutput = & $console --version 2>&1
+          $versionExit = $LASTEXITCODE
+          $versionOutput | ForEach-Object { Write-Host $_ }
+          if ($versionExit -ne 0) {
+            throw "Godot console executable failed its version check (exit $versionExit)."
+          }
+
+          "path=$console" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Using Godot 4.8 Standard console executable: $console"
 
       - name: Import and parse project
         shell: pwsh
         run: |
+          $godot = "${{ steps.godot.outputs.path }}"
           $log = Join-Path $env:TEMP "kurogane-godot-import.log"
           Remove-Item $log -Force -ErrorAction SilentlyContinue
-          & "${{ steps.godot.outputs.path }}" --headless --path game --editor --quit --log-file $log
+
+          $output = & $godot --headless --path game --editor --quit --log-file $log 2>&1
           $exitCode = $LASTEXITCODE
+          $output | ForEach-Object { Write-Host $_ }
           if (Test-Path $log) { Get-Content $log | ForEach-Object { Write-Host $_ } }
-          if ($exitCode -ne 0) {
+
+          if ($null -eq $exitCode -or $exitCode -ne 0) {
             throw "Godot project import/editor validation failed (exit $exitCode)."
           }
 
       - name: Smoke-test main scene
         shell: pwsh
         run: |
+          $godot = "${{ steps.godot.outputs.path }}"
           $log = Join-Path $env:TEMP "kurogane-godot-smoke.log"
           Remove-Item $log -Force -ErrorAction SilentlyContinue
-          & "${{ steps.godot.outputs.path }}" --headless --path game --quit-after 3 --log-file $log
+
+          $output = & $godot --headless --path game --quit-after 3 --log-file $log 2>&1
           $exitCode = $LASTEXITCODE
+          $output | ForEach-Object { Write-Host $_ }
           if (Test-Path $log) { Get-Content $log | ForEach-Object { Write-Host $_ } }
-          if ($exitCode -ne 0) {
+
+          if ($null -eq $exitCode -or $exitCode -ne 0) {
             throw "The main scene failed to start in headless mode (exit $exitCode)."
           }
 
       - name: Export Windows x64 test build
         shell: pwsh
         run: |
+          $godot = "${{ steps.godot.outputs.path }}"
           New-Item -ItemType Directory -Force -Path "game/builds/windows" | Out-Null
           $log = Join-Path $env:TEMP "kurogane-godot-export.log"
           Remove-Item $log -Force -ErrorAction SilentlyContinue
-          & "${{ steps.godot.outputs.path }}" --headless --path game --export-release "Windows Desktop" "builds/windows/Kurogane.exe" --log-file $log
+
+          $output = & $godot --headless --path game --export-release "Windows Desktop" "builds/windows/Kurogane.exe" --log-file $log 2>&1
           $exitCode = $LASTEXITCODE
+          $output | ForEach-Object { Write-Host $_ }
           if (Test-Path $log) { Get-Content $log | ForEach-Object { Write-Host $_ } }
-          if ($exitCode -ne 0) {
+
+          if ($null -eq $exitCode -or $exitCode -ne 0) {
             throw "Windows export failed (exit $exitCode)."
           }
           if (-not (Test-Path "game/builds/windows/Kurogane.exe")) {
@@ -85,6 +121,7 @@ jobs:
           if (-not (Test-Path "game/builds/windows/Kurogane.pck")) {
             throw "Kurogane.pck was not produced."
           }
+
           @"
           KUROGANE - Windows x64 automated test build
           Engine: Godot 4.8 Standard
