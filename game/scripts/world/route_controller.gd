@@ -137,7 +137,7 @@ func _on_player_interact() -> void:
 	if player.global_position.distance_to(active_shrine.global_position) > 145.0:
 		_set_status("靠近息燈後再按 E。", 1.8)
 		return
-	var checkpoint_position: Vector2 = active_shrine.global_position + Vector2(0.0, -54.0)
+	var checkpoint_position: Vector2 = active_shrine.global_position + Vector2(-96.0, 0.0)
 	player.call("rest_at_shrine", checkpoint_position)
 	player.call("set_respawn_point", checkpoint_position)
 	var skill_system: Node = player.get_node("SkillSystem")
