@@ -30,6 +30,10 @@ See [TEST_ARENA_GUIDE.md](TEST_ARENA_GUIDE.md) for controls and test scope.
 | Select Dragon-Lion / Tengu / Hashihime | 1 / 2 / 3 | — |
 | Restart encounter | R | — |
 
+## Player health
+
+The player starts with five discrete heart masks, displayed individually rather than as a numeric health bar. Standard Boss attacks remove one heart; heavier moves can remove two. Each successful heal restores one heart and consumes one of the three healing charges.
+
 ## Temporary art notice
 
 The player, Bosses, shrine and environment currently use code-drawn vector placeholders. They are not final art, sprite sheets or animation frames. No generated image assets have been added in this milestone. Replace the placeholder visuals with original transparent sprite sheets after the art-generation budget is available; keep gameplay logic independent from visual nodes.
