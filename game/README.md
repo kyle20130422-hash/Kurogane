@@ -10,11 +10,17 @@ Native production project for the planned Steam release.
 - Export preset: Windows Desktop.
 - Automated build: `.github/workflows/godot-windows-build.yml`.
 
-## Current development scene
+## Current playable route
 
-The main scene is a **development combat test arena**, not a finished story room. It contains the player, a test shrine, the Chaos Ronin training enemy and three switchable Boss encounters.
+The main scene now launches the first three Sakuracho rooms:
 
-See [TEST_ARENA_GUIDE.md](TEST_ARENA_GUIDE.md) for controls and test cases. The combat architecture is documented in [COMBAT_AND_SKILLS.md](COMBAT_AND_SKILLS.md).
+- **SK-01 枯橋入口** — starting area and Chaos Ronin training encounter.
+- **SK-02 櫻石坡** — short platforming section.
+- **SK-03 南町門** — first rest shrine and persistent checkpoint.
+
+The rooms are procedural prototype blockouts with separate collision geometry, not final art. The previous combat / Boss test arena is preserved at `scenes/testing/combat_test_arena.tscn`.
+
+See [SAKURACHO_ROUTE_GUIDE.md](SAKURACHO_ROUTE_GUIDE.md) for route controls and save tests. See [TEST_ARENA_GUIDE.md](TEST_ARENA_GUIDE.md) for the separate combat test scene. The combat architecture is documented in [COMBAT_AND_SKILLS.md](COMBAT_AND_SKILLS.md).
 
 ## Controls
 
@@ -39,7 +45,7 @@ See [TEST_ARENA_GUIDE.md](TEST_ARENA_GUIDE.md) for controls and test cases. The 
 - Chaos Ronin is the first ordinary enemy prototype: patrol, detection, approach, telegraph, slash, recovery, hit-stun and defeat.
 - Two active techniques are enabled for testing: Wind Slash and Sky Cleave. Each consumes one spirit charge and has its own cooldown.
 - Successful sword hits and parries restore spirit. Healing also consumes one spirit charge and restores one heart after its cast time.
-- The skill component supports unlockable techniques and two equip slots; progression/save integration and the skill menu remain future work.
+- The skill component supports unlockable techniques and two equip slots. Unlocked and equipped IDs are saved when changed; the player-facing skill selection menu remains future work.
 
 ## Player health
 
