@@ -1,27 +1,45 @@
 # KUROGANE — Godot Production Project
 
-This is the native production project for the planned Steam release.
+Native production project for the planned Steam release.
 
-- Engine baseline: Godot 4.8 Standard.
-- Language: GDScript.
+- Engine: Godot 4.8 Standard.
+- Language: GDScript (not .NET).
 - First target: Windows x64.
-- Main scene: \`scenes/main.tscn\`.
-- Windows export preset: Windows Desktop.
-- Automated build: .github/workflows/godot-windows-build.yml.
+- Main scene: `scenes/main.tscn`.
+- Display target: 1920×1080, 16:9.
+- Export preset: Windows Desktop.
+- Automated build: `.github/workflows/godot-windows-build.yml`.
+
+## Current development scene
+
+The current main scene is a **development combat test arena**, not a finished story room. It contains the player controller, a rest shrine placeholder and three switchable early Boss encounters.
+
+See [TEST_ARENA_GUIDE.md](TEST_ARENA_GUIDE.md) for controls and test scope.
+
+## Controls
+
+| Action | Keyboard / mouse | Controller |
+|---|---|---|
+| Move | A/D or arrows | Left stick |
+| Jump | Space | A |
+| Katana combo | J / left mouse | X |
+| Ground dodge | Shift | B |
+| Parry | K / right mouse | Y |
+| Heal | Q | RB |
+| Interact with shrine | E | Start |
+| Select Dragon-Lion / Tengu / Hashihime | 1 / 2 / 3 | — |
+| Restart encounter | R | — |
+
+## Temporary art notice
+
+The player, Bosses, shrine and environment currently use code-drawn vector placeholders. They are not final art, sprite sheets or animation frames. No generated image assets have been added in this milestone. Replace the placeholder visuals with original transparent sprite sheets after the art-generation budget is available; keep gameplay logic independent from visual nodes.
+
+## Validation status
+
+The files are committed to GitHub, but this does **not** mean Godot parsing, in-engine playtesting or Windows export has passed. A contributor must run Godot 4.8 Standard headless import and scene smoke tests, resolve errors, and confirm the Windows artifact before calling this build playable.
 
 ## Who needs to open Godot?
 
-The creator does **not** need to install Godot, learn GDScript or open this project in the editor. The assistant handles project files, scripts, scenes, settings, imports and build preparation. The creator only needs to review design decisions and run a packaged Windows test build when one is provided.
+The creator does not need to learn GDScript or manually create nodes. Development agents handle scene files, scripts, configuration, asset integration and builds. The creator mainly reviews design direction and tests a packaged Windows build when one is actually available.
 
-The steps below are optional for contributors who specifically want to inspect the project in the editor: download Godot 4.8 Standard (not the .NET edition), import this folder's project file in Godot Project Manager, then run the main scene.
-
-The current scene is only a boot scaffold. It does not yet contain the player, world map or combat systems. The root-level \`index.html\` is a separate browser prototype retained for quick reference.
-
-See \`../TECHNICAL_ARCHITECTURE.md\`, \`../ART_PRODUCTION_PIPELINE.md\` and \`../STEAM_RELEASE_PLAN.md\` before adding production systems.
-
-
-## Automated Windows test builds
-
-When production files under game/ change, GitHub Actions installs the pinned Godot Standard version on a temporary Windows runner, imports and starts the project in headless mode, then exports the Windows Desktop preset. The EXE/PCK output is uploaded as a short-lived workflow artifact.
-
-The creator does not need to connect a local editor, install an export template or set up a build machine. Automated build success confirms that the project imported and exported; visual quality and gameplay still need a real playtest.
+The root-level `index.html` is a separate browser prototype and is not the final Steam product.
