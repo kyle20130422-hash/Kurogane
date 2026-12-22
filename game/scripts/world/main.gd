@@ -11,13 +11,13 @@ const BOSS_SCENES: Array[PackedScene] = [
 @onready var actors: Node2D = $Actors
 @onready var boss_container: Node2D = $BossContainer
 @onready var shrine: Node2D = $Shrine
-@onready var player_health_bar: ProgressBar = $HUD/PlayerHealth
-@onready var player_health_text: Label = $HUD/PlayerHealthText
-@onready var boss_health_bar: ProgressBar = $HUD/BossHealth
-@onready var boss_health_text: Label = $HUD/BossHealthText
-@onready var boss_title: Label = $HUD/BossTitle
-@onready var status_label: Label = $HUD/Status
-@onready var help_label: Label = $HUD/Help
+@onready var player_health_bar: ProgressBar = $HUD/Panel/PlayerHealth
+@onready var player_health_text: Label = $HUD/Panel/PlayerHealthText
+@onready var boss_health_bar: ProgressBar = $HUD/Panel/BossHealth
+@onready var boss_health_text: Label = $HUD/Panel/BossHealthText
+@onready var boss_title: Label = $HUD/Panel/BossTitle
+@onready var status_label: Label = $HUD/Panel/Status
+@onready var help_label: Label = $HUD/Panel/Help
 
 var player: CharacterBody2D
 var active_boss: CharacterBody2D
@@ -50,7 +50,7 @@ func _process(delta: float) -> void:
 	if _status_timer > 0.0:
 		_status_timer = maxf(0.0, _status_timer - delta)
 		if _status_timer <= 0.0:
-			status_label.text = "開發測試場｜數字鍵 1–3 可切換 Boss"
+			status_label.text = "開發測試場｜數字鍵 1–3 切換 Boss，R 重置"
 
 	_refresh_hud()
 
@@ -59,9 +59,9 @@ func _spawn_player() -> void:
 	player = PLAYER_SCENE.instantiate() as CharacterBody2D
 	actors.add_child(player)
 	player.global_position = Vector2(360, 850)
-	player.set_respawn_point(shrine.global_position + Vector2(0, -54))
-	player.interact_requested.connect(_on_player_interact)
-	player.player_defeated.connect(_on_player_defeated)
+	player.call("set_respawn_point", shrine.global_position + Vector2(0, -54))
+	player.connect("interact_requested", Callable(self, "_on_player_interact"))
+	player.connect("player_defeated", Callable(self, "_on_player_defeated"))
 
 
 func _select_boss(index: int) -> void:
@@ -72,26 +72,27 @@ func _select_boss(index: int) -> void:
 	active_boss = BOSS_SCENES[selected_boss].instantiate() as CharacterBody2D
 	boss_container.add_child(active_boss)
 	active_boss.global_position = Vector2(1510, 850)
-	active_boss.defeated.connect(_on_boss_defeated)
-	status_label.text = "已切換測試對象：" + active_boss.get_boss_display_name()
+	active_boss.connect("defeated", Callable(self, "_on_boss_defeated"))
+	status_label.text = "已切換測試對象：" + str(active_boss.call("get_boss_display_name"))
 	_status_timer = 2.5
 	_refresh_hud()
 
 
 func _restart_encounter() -> void:
 	if is_instance_valid(player):
-		player.rest_at_shrine(shrine.global_position + Vector2(0, -54))
+		player.call("rest_at_shrine", shrine.global_position + Vector2(0, -54))
 		player.global_position = shrine.global_position + Vector2(0, -54)
 		player.velocity = Vector2.ZERO
 	_select_boss(selected_boss)
 	status_label.text = "測試已重置"
+	_status_timer = 2.0
 
 
 func _on_player_interact() -> void:
 	if not is_instance_valid(player):
 		return
 	if player.global_position.distance_to(shrine.global_position) <= 132.0:
-		player.rest_at_shrine(shrine.global_position + Vector2(0, -54))
+		player.call("rest_at_shrine", shrine.global_position + Vector2(0, -54))
 		status_label.text = "息燈已點亮：生命、靈息補滿，重生位置已記錄"
 	else:
 		status_label.text = "附近沒有可互動的物件"
@@ -123,5 +124,5 @@ func _refresh_hud() -> void:
 		var boss_max_hp: int = int(active_boss.get("maximum_health"))
 		boss_health_bar.max_value = boss_max_hp
 		boss_health_bar.value = boss_hp
-		boss_title.text = active_boss.get_boss_display_name()
+		boss_title.text = str(active_boss.call("get_boss_display_name"))
 		boss_health_text.text = "%d / %d" % [boss_hp, boss_max_hp]
