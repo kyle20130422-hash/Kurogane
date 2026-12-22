@@ -438,3 +438,37 @@ Steam 是成品發行平台，不是目前開發起點。最後成品必須有�
 - game/COMBAT_AND_SKILLS.md 記錄技能方向、護符與探索能力後續安排。
 
 這是第一輪程式提交，不能僅憑寫入 GitHub 就認定驗收成功。尚需 Godot 4.8 parser/import、主場景 smoke test、Windows export 與人眼遊玩驗收。正式 Sprite、技能特效、音效、技能裝備 UI、存檔進度與被動護符尚未完成。
+
+
+
+### 13.4 落櫻鎮首段路線與持續存檔（2026-12-22）
+
+本輪將正式遊戲入口由純戰鬥測試場切換為落櫻鎮首段可探索路線，並保留舊測試場。
+
+**正式入口與除錯場**
+- 正式入口仍是 `game/scenes/main.tscn`，現在使用 `game/scripts/world/route_controller.gd`。
+- 舊的 Boss／敵人戰鬥測試場另存為 `game/scenes/testing/combat_test_arena.tscn`，仍使用原本的 `game/scripts/world/main.gd` 與測試場 UI。
+- `game/project.godot` 版本更新為 0.7.0，新增 Autoload：`SaveGame`。
+
+**已建立的房間**
+- `SK-01 枯橋入口`：起始房間，配置第一隻混沌浪人作為普通敵人教學；擊敗後以世界旗標記錄。
+- `SK-02 櫻石坡`：低矮平台與高低石階，串接 SK-01 和 SK-03。
+- `SK-03 南町門`：聚落入口，放置第一個息燈。
+- 房間連線依 `WORLD_ATLAS.md` 的既有 ID。SK-03 的 SK-04 後續出口尚未實作，不要將這三個房間描述為完整落櫻鎮。
+
+**存檔**
+- `game/scripts/systems/save_game.gd` 以 JSON 存在 `user://kurogane_save_01.json`，包含版本號、重生檢查點、世界旗標，以及技能解鎖／裝備資料。
+- 新遊戲預設檢查點為 SK-01；抵達 SK-03 後與息燈互動（E）可補滿生命與靈息，保存 SK-03 重生位置。
+- 死亡會回到最近保存的檢查點；若目前在不同房間，路線控制器先切回檢查點房間，再交由玩家死亡計時器完成重生。
+- 混沌浪人被擊敗後會立即保存世界旗標，回到 SK-01 不再重生。
+- `skill_system.gd` 已新增 `load_save_data`、`get_save_data`；呼叫 `unlock_skill` 或 `equip_skill` 會自動寫入技能進度。靈息數與技能冷卻不作為永久進度保存。
+
+**仍未完成**
+- SK-04 櫻街、NPC／紙翅引燈隊互動、SK-05 祭禮巷與 SK-06 百戲祭場。
+- 存檔多槽／版本遷移／壞檔備份 UI；目前只有一個版本化 JSON 存檔檔。
+- 正式 sprite、逐格動畫、背景插畫、音樂與音效仍未製作。本輪沒有生成圖片。
+- 需要玩家實際遊玩確認房間切換、息燈、關閉後重開存檔及跨房間死亡重生。
+
+**Godot 注意事項**
+- Autoload 名稱是 `SaveGame`。任何呼叫必須保留這個專案名稱，不可誤寫成別的全域名稱。
+- 以 Godot 4.8 Standard 執行匯入、main-scene smoke test、Windows x64 export；只有最新 run 成功才可交付 build。
