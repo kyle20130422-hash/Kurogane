@@ -60,3 +60,12 @@ No generated sprite sheets, character images, Boss images or audio files were cr
 | PROTO-CHAOS-RONIN-VECTOR-001 | game/scripts/enemies/chaos_ronin_visual.gd | Prototype only | Chaos Ronin training enemy silhouette | Drawn procedurally in GDScript; not final art or sprite animation |
 
 No generated sprite or audio assets were added in this combat-and-skills milestone.
+
+
+## 2026-12-22 — Sakuracho room blockout placeholders
+
+| Asset ID | File | Status | Purpose | Notes |
+|---|---|---|---|---|
+| PROTO-SAKURACHO-ROOMS-001 | `game/scripts/world/sakuracho_room.gd` | Prototype only | Procedural background silhouettes and independent collision geometry for SK-01 to SK-03 | GDScript-drawn blockout; not final illustration, not a sprite asset, not a shipping-art approval |
+
+No generated images, sprite sheets, animation frames or audio assets were added in this route milestone.
