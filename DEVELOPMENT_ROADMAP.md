@@ -164,3 +164,23 @@
 - Godot 專案：已建立啟動骨架，尚未完成玩家、戰鬥、房間或地圖系統。
 - 美術：已建立落櫻鎮概念 moodboard；正式角色 Sprite、動畫與可用場景素材尚未完成。
 - Steam：尚未建立 Steamworks App、depot 或發行 build；待遊戲接近完成再進行。
+
+
+## 11. 2026-12-22 — 最新實作狀態與下一個驗收門檻
+
+已寫入 Godot 專案的第一批可操作程式：
+- Player Controller：左右移動、跳躍、Coyote Time、Jump Buffer、短按跳躍控制、地面閃避、三段刀擊、受擊、彈刀、治療、生命與息燈重生。
+- Input Setup：鍵盤、滑鼠及基本控制器輸入映射。
+- Boss Controller：預警、攻擊、恢復、失衡、敗北狀態與半血第二階段。
+- 已建立龍獅雙瑞、天狗、橋姬三個 Boss 遭遇場景。
+- Main Scene 暫時改為可切換 Boss 的戰鬥測試場，數字鍵 1–3 切換、R 重置。
+- 玩家、Boss、背景與息燈均是程式化向量 placeholder，未產生正式圖片。
+
+**目前只確認程式已提交 GitHub，尚未確認 Godot 4.8 parser／實際執行／Windows 匯出成功。** 下一個驗收順序：
+1. Godot 4.8 Standard headless import。
+2. 主場景 smoke test。
+3. 修復 Windows CI 的 Console 執行檔及 exit code 捕捉。
+4. Windows EXE／PCK export。
+5. 再交付玩家測試版。
+
+這一輪不應被標記為完成的正式角色美術、正式 Boss 美術、正式關卡或 Steam build。
