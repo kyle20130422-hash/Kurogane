@@ -1,5 +1,7 @@
 # KUROGANE — 戰鬥系統測試場
 
+**場景路徑：** `scenes/testing/combat_test_arena.tscn`。此場景保留作為除錯與戰鬥驗證用途；正式啟動入口已改為落櫻鎮 SK-01 至 SK-03。
+
 **定位：** 開發測試場，不是正式劇情關卡。玩家、敵人、Boss、息燈與背景仍使用程式化向量 placeholder，尚非正式美術。
 
 ## 操作
