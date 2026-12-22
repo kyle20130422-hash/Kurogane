@@ -52,7 +52,15 @@
 - 攻擊使用 Area2D Hitbox 命中玩家 Hurtbox；敵方 Hurtbox 接收玩家刀擊或秘技。
 - 外觀是程式向量暫代，非最終美術。
 
-## 5. 驗收門檻
+## 5. 存檔與探索路線整合
+
+- `scripts/systems/save_game.gd` 是 Autoload `SaveGame`，以版本化 JSON 存在 `user://kurogane_save_01.json`。
+- 目前房間連接：SK-01 枯橋入口 ↔ SK-02 櫻石坡 ↔ SK-03 南町門；各房間 ID 依 `WORLD_ATLAS.md`。
+- SK-03 的息燈是第一個正式檢查點。E 互動會補滿生命與靈息，保存房間、重生位置、已點亮息燈旗標及技能進度。
+- 死亡返回最近檢查點。混沌浪人死亡旗標立即寫入，離開再回到 SK-01 不會重生。
+- 技能解鎖及裝備變更會透過 SaveGame 即時保存；技能槽 UI 尚未製作。
+
+## 6. 驗收門檻
 
 - Godot 4.8 headless import／parser 與 main scene smoke test 成功。
 - 玩家普通攻擊、秘技、敵人攻擊與 Boss 攻擊只命中正確隊伍。
