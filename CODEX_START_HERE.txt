@@ -1,30 +1,24 @@
-KUROGANE Codex 接手任務 — 2026-12-22 最新版
+KUROGANE Codex 接手任務 — 最新 GitHub 版本
 
-請先讀取儲存庫根目錄的 AGENTS.md 與 CODEX_HANDOFF.md，尤其是 CODEX_HANDOFF.md 第 13 節的最新實作狀態。
+請先同步 kyle20130422-hash/Kurogane 的 main 分支，再讀取根目錄 AGENTS.md 與 CODEX_HANDOFF.md（包括第 13、13.1 節）。不要依照舊對話快照操作，也不要重新產生已存在的檔案。
 
-儲存庫：kyle20130422-hash/Kurogane
-分支：main
-正式專案：game/（Godot 4.8 Standard / GDScript）
-請先同步最新 main。玩家控制、通用 Boss AI、龍獅雙瑞／天狗／橋姬三個 Boss 場景，以及開發戰鬥測試場都已經由 ChatGPT 寫入 GitHub。不要重寫既有功能，也不要只做文字摘要。
+目前 game/ 已包含：
+- PlayerController：左右移動、跳躍、Coyote Time、Jump Buffer、短按跳躍控制、地面閃避、三段刀擊、彈刀、治療、生命、受擊、死亡重生、測試重置。
+- Player placeholder pose：待機、跑步、跳躍／下落、閃避、三段攻擊、彈刀、治療、受擊等程式化姿勢；尚非正式 sprite sheet。
+- InputSetup：鍵盤、滑鼠和控制器預設輸入映射。
+- BossController：預警、攻擊、恢復、失衡、敗北狀態，半血第二階段。
+- Boss profiles：龍獅雙瑞、天狗、橋姬。
+- Main Scene：開發戰鬥測試場；數字鍵 1–3 切換 Boss，R 重置，E 在息燈補血及記錄重生點。
+- 角色、Boss、背景、息燈全是程式向量 placeholder，這輪沒有生成任何圖片。
 
-你的工作是接手同步後的程式並負責 Godot 實際驗證：
-1. 檢查最新 HEAD、工作樹和檔案清單。
-2. 讀取 AGENTS.md、CODEX_HANDOFF.md 和 game/TEST_ARENA_GUIDE.md。
-3. 用 Godot 4.8 Standard 執行 headless import：--headless --path game --editor --quit。
-4. 修正所有 GDScript parser、scene load、型別、物理和 UI 路徑錯誤；不要刪除既有玩法以求通過。
-5. 執行主場景 smoke test：--headless --path game --quit-after 3。
-6. 修復 .github/workflows/godot-windows-build.yml 的 Console executable 與 PowerShell exit code 問題，然後實際執行 Windows Desktop export。
-7. 只有在 EXE/PCK 真正存在且 artifact 成功上傳時，才回報可下載的 Windows 測試版。
+請執行以下真正驗證，不要只靜態看程式：
+1. 檢查工作樹與檔案路徑、場景資源引用和 load_steps。
+2. 用 Godot 4.8 Standard：--headless --path game --editor --quit。
+3. 用 Godot 4.8 Standard：--headless --path game --quit-after 3。
+4. 修正所有 parser、scene load、型別、物理與 UI 錯誤，但不可刪除既有玩法來換取成功。
+5. 確認玩家可與地面、平台及 Boss 正確碰撞；玩家能左右移動、跳、閃避、三連擊、彈刀、治療；R 在死亡後仍能重置。
+6. 確認 Boss 會在玩家靠近時攻擊，預警清楚；攻擊可透過跳躍／閃避／彈刀處理。
+7. 修正 .github/workflows/godot-windows-build.yml 的 console executable 與 exit code 捕捉，再執行 Windows export。
+8. 只有當 EXE/PCK 確實產生、artifact 確實上傳，才交付 Windows 測試版。
 
-本輪已有內容：
-- 玩家移動、跳躍緩衝／離地寬限、短按跳躍控制、地面閃避、三段刀擊、彈刀、治療、生命和息燈重生。
-- 鍵盤／滑鼠／控制器的預設輸入對應。
-- 龍獅雙瑞、天狗、橋姬三種 Boss attack profile、前搖／攻擊／恢復／失衡狀態和半血第二階段。
-- 數字鍵 1–3 切換 Boss，R 重置遭遇。
-- 所有目前外觀都是程式向量 placeholder；尚無正式角色 Sprite、Boss 圖片、逐格動畫或音效。這輪沒有生成圖片，請保留 placeholder 註記。
-
-操作：A/D 或方向鍵、Space、J／左鍵、Shift、K／右鍵、Q、E；1／2／3 切換 Boss；R 重置。
-
-注意：目前只確認程式已寫入 GitHub，尚未宣稱 Godot parser、實際遊玩、Windows 匯出成功。不要將戰鬥測試場稱為正式劇情關卡，不要把 placeholder 說成最終美術。
-
-請直接開始匯入、修正、測試和建置，完成後以繁體中文回報實際結果。
+目前只確認程式已寫入 GitHub。Godot parser、實際遊玩和 Windows export 尚未確認。測試場不是正式 SK-01 或 SK-06，向量 placeholder 不是最終美術。
