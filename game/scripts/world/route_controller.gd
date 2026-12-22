@@ -79,7 +79,9 @@ func _spawn_player(checkpoint: Dictionary) -> void:
 	actors.add_child(player)
 	var spawn_position: Vector2 = DEFAULT_SPAWN
 	if String(checkpoint.get("room_id", "SK-01")) == current_room_id:
-		spawn_position = checkpoint.get("position", DEFAULT_SPAWN)
+		var saved_position: Variant = checkpoint.get("position", DEFAULT_SPAWN)
+		if saved_position is Vector2:
+			spawn_position = saved_position
 	player.global_position = spawn_position
 	player.call("set_respawn_point", _checkpoint_position())
 	var skill_system: Node = player.get_node("SkillSystem")
@@ -91,7 +93,10 @@ func _spawn_player(checkpoint: Dictionary) -> void:
 
 func _checkpoint_position() -> Vector2:
 	var checkpoint: Dictionary = SaveGame.get_checkpoint()
-	return checkpoint.get("position", DEFAULT_SPAWN)
+	var saved_position: Variant = checkpoint.get("position", DEFAULT_SPAWN)
+	if saved_position is Vector2:
+		return saved_position
+	return DEFAULT_SPAWN
 
 
 func _spawn_room_contents() -> void:
@@ -162,7 +167,7 @@ func _prepare_checkpoint_respawn() -> void:
 	if checkpoint_room != current_room_id:
 		_load_room(checkpoint_room)
 		_spawn_room_contents()
-	player.call("set_respawn_point", checkpoint.get("position", DEFAULT_SPAWN))
+	player.call("set_respawn_point", _checkpoint_position())
 
 
 func _on_enemy_defeated() -> void:
@@ -201,4 +206,5 @@ func _refresh_hud() -> void:
 	var checkpoint: Dictionary = SaveGame.get_checkpoint()
 	var checkpoint_room := String(checkpoint.get("room_id", "SK-01"))
 	var lit := SaveGame.has_world_flag("shrine_SK-03_lit")
-	save_label.text = "存檔點：%s" % ("南町門息燈已點亮" if lit else "尚未點亮息燈（目前重生點：%s）" % checkpoint_room)
+	var save_message := "南町門息燈已點亮" if lit else "尚未點亮息燈（目前重生點：%s）" % checkpoint_room
+	save_label.text = "存檔點：" + save_message
