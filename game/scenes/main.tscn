@@ -115,11 +115,11 @@ script = ExtResource("5_hearts")
 [node name="PlayerHealthText" type="Label" parent="HUD/Panel"]
 offset_left = 32.0
 offset_top = 110.0
-offset_right = 260.0
+offset_right = 850.0
 offset_bottom = 139.0
 theme_override_colors/font_color = Color(0.91, 0.87, 0.78, 1)
 theme_override_font_sizes/font_size = 18
-text = "靈息　3 / 3"
+text = "靈息　3 / 3　｜　F 風切　G 破雲斬"
 
 [node name="BossTitle" type="Label" parent="HUD/Panel"]
 anchor_left = 1.0
@@ -158,11 +158,11 @@ text = "300 / 300"
 [node name="Help" type="Label" parent="HUD/Panel"]
 offset_left = 32.0
 offset_top = 151.0
-offset_right = 1580.0
+offset_right = 1760.0
 offset_bottom = 184.0
 theme_override_colors/font_color = Color(0.84, 0.81, 0.73, 1)
 theme_override_font_sizes/font_size = 18
-text = "移動 A/D 或方向鍵　跳躍 Space　刀擊 J／左鍵　閃避 Shift　彈刀 K／右鍵　治療 Q　息燈 E"
+text = "A/D 移動　Space 跳躍　J 刀擊　Shift 閃避　K 彈刀　Q 治療　F 風切　G 破雲斬　E 息燈"
 
 [node name="Status" type="Label" parent="HUD/Panel"]
 offset_left = 32.0
@@ -171,15 +171,15 @@ offset_right = 1400.0
 offset_bottom = 225.0
 theme_override_colors/font_color = Color(0.91, 0.72, 0.40, 1)
 theme_override_font_sizes/font_size = 18
-text = "開發測試場｜暫代向量圖形，非正式美術"
+text = "戰鬥系統測試｜程式原型，非正式美術"
 
 [node name="SelectionHelp" type="Label" parent="HUD/Panel"]
 offset_left = 32.0
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_top = -58.0
-offset_right = 950.0
+offset_right = 1200.0
 offset_bottom = -24.0
 theme_override_colors/font_color = Color(0.82, 0.79, 0.71, 1)
 theme_override_font_sizes/font_size = 18
-text = "1 龍獅雙瑞　2 天狗　3 橋姬　｜　R 重置戰鬥　｜　請走近 Boss 後再攻擊"
+text = "混沌浪人：巡邏、追擊、預警、拔刀斬　｜　1 龍獅雙瑞　2 天狗　3 橋姬　｜　R 重置"

@@ -3,6 +3,9 @@ extends CharacterBody2D
 signal health_changed(current_health: int, maximum_health: int)
 signal defeated(boss_name: String)
 
+const COMBAT_HITBOX_SCRIPT = preload("res://scripts/combat/combat_hitbox.gd")
+const COMBAT_HURTBOX_SCRIPT = preload("res://scripts/combat/combat_hurtbox.gd")
+
 enum State { IDLE, TELEGRAPH, ATTACK, RECOVERY, STAGGERED, DEFEATED }
 
 @export_enum("Dragon-Lion", "Tengu", "Hashihime") var boss_kind: int = 0
@@ -21,6 +24,8 @@ var _attack_index: int = 0
 var _attack_started: bool = false
 var _attack_hit_applied: bool = false
 var _player: Node2D = null
+var _attack_hitbox: Area2D
+var _hurtbox: Area2D
 
 @onready var body_shape: CollisionShape2D = $CollisionShape2D
 @onready var visual: Node2D = $Visual
@@ -29,14 +34,25 @@ var _player: Node2D = null
 func _ready() -> void:
 	add_to_group("bosses")
 	health = maximum_health
+	_setup_combat_areas()
 	health_changed.emit(health, maximum_health)
+
+
+func _setup_combat_areas() -> void:
+	_attack_hitbox = COMBAT_HITBOX_SCRIPT.new() as Area2D
+	_attack_hitbox.name = "BossAttackHitbox"
+	add_child(_attack_hitbox)
+	_attack_hitbox.call("configure", 1, 32, Vector2(260.0, 220.0), Vector2(130.0, -8.0))
+	_hurtbox = COMBAT_HURTBOX_SCRIPT.new() as Area2D
+	_hurtbox.name = "BossHurtbox"
+	add_child(_hurtbox)
+	_hurtbox.call("configure", 1, 106.0, 142.0, Vector2(0.0, -4.0))
 
 
 func _physics_process(delta: float) -> void:
 	_find_player()
 	if state == State.DEFEATED:
 		return
-
 	if not is_on_floor():
 		velocity.y += 1100.0 * delta
 	else:
@@ -59,26 +75,16 @@ func _physics_process(delta: float) -> void:
 				_attack_started = false
 				_attack_hit_applied = false
 		State.ATTACK:
-			if not _attack_started:
-				_attack_started = true
-				_state_timer = float(_current_attack.get("duration", 0.25))
-				if String(_current_attack.get("kind", "")) == "charge":
-					velocity.x = facing * float(_current_attack.get("speed", 520.0))
-			_state_timer -= delta
-			if not _attack_hit_applied and _state_timer <= float(_current_attack.get("duration", 0.25)) * 0.55:
-				_resolve_attack()
-			if _state_timer <= 0.0:
-				state = State.RECOVERY
-				_state_timer = float(_current_attack.get("recover", 0.9))
-				velocity.x = 0.0
-				telegraph_ratio = 0.0
+			_run_attack(delta)
 		State.RECOVERY:
+			_attack_hitbox.call("deactivate")
 			velocity.x = move_toward(velocity.x, 0.0, 2200.0 * delta)
 			_state_timer -= delta
 			if _state_timer <= 0.0:
 				state = State.IDLE
 				_state_timer = 0.22
 		State.STAGGERED:
+			_attack_hitbox.call("deactivate")
 			velocity.x = move_toward(velocity.x, 0.0, 1500.0 * delta)
 			_state_timer -= delta
 			if _state_timer <= 0.0:
@@ -120,6 +126,48 @@ func _begin_attack() -> void:
 	telegraph_ratio = 1.0
 	_attack_started = false
 	_attack_hit_applied = false
+	_attack_hitbox.call("deactivate")
+
+
+func _run_attack(delta: float) -> void:
+	var duration: float = float(_current_attack.get("duration", 0.25))
+	if not _attack_started:
+		_attack_started = true
+		_state_timer = duration
+		_configure_attack_hitbox()
+		if String(_current_attack.get("kind", "")) == "charge":
+			velocity.x = facing * float(_current_attack.get("speed", 520.0))
+	_state_timer -= delta
+	var elapsed: float = duration - _state_timer
+	if elapsed >= duration * 0.22 and elapsed <= duration * 0.82 and not _attack_hit_applied:
+		_attack_hitbox.call(
+			"activate",
+			int(_current_attack.get("damage", 1)),
+			self,
+			Vector2(facing * 260.0, -185.0),
+			String(_current_attack.get("name", "Boss 攻擊")),
+			String(_current_attack.get("kind", "sweep")),
+			false
+		)
+		_attack_hit_applied = true
+	elif elapsed > duration * 0.82:
+		_attack_hitbox.call("deactivate")
+	if _state_timer <= 0.0:
+		_attack_hitbox.call("deactivate")
+		state = State.RECOVERY
+		_state_timer = float(_current_attack.get("recover", 0.9))
+		velocity.x = 0.0
+		telegraph_ratio = 0.0
+
+
+func _configure_attack_hitbox() -> void:
+	var horizontal_range: float = float(_current_attack.get("range", 240.0))
+	var vertical_range: float = float(_current_attack.get("vertical", 120.0))
+	_attack_hitbox.call(
+		"set_geometry",
+		Vector2(horizontal_range, vertical_range * 2.0),
+		Vector2(facing * horizontal_range * 0.5, -8.0)
+	)
 
 
 func _get_attack_profiles() -> Array:
@@ -134,7 +182,6 @@ func _get_attack_profiles() -> Array:
 			{"name":"獅舞・躍撲", "kind":"charge", "windup":0.82, "duration":0.32, "recover":1.05, "damage":1, "range":165.0, "vertical":122.0, "speed":500.0},
 			{"name":"龍舞・盤身掃擊", "kind":"sweep", "windup":1.02, "duration":0.26, "recover":1.08, "damage":1, "range":285.0, "vertical":142.0}
 		]
-
 	if boss_kind == 1:
 		if phase_two:
 			return [
@@ -146,7 +193,6 @@ func _get_attack_profiles() -> Array:
 			{"name":"天狗扇・裂風", "kind":"wind_wave", "windup":0.88, "duration":0.22, "recover":0.98, "damage":1, "range":430.0, "vertical":78.0},
 			{"name":"天狗・俯衝", "kind":"charge", "windup":1.02, "duration":0.34, "recover":1.16, "damage":2, "range":175.0, "vertical":138.0, "speed":650.0}
 		]
-
 	if phase_two:
 		return [
 			{"name":"橋姬・長袖橫掃", "kind":"sweep", "windup":0.75, "duration":0.30, "recover":0.90, "damage":1, "range":320.0, "vertical":125.0},
@@ -159,48 +205,26 @@ func _get_attack_profiles() -> Array:
 	]
 
 
-func _resolve_attack() -> void:
-	_attack_hit_applied = true
-	if not is_instance_valid(_player) or not _player.has_method("receive_boss_attack"):
-		return
-
-	var difference: Vector2 = _player.global_position - global_position
-	var attack_kind: String = String(_current_attack.get("kind", "sweep"))
-	var horizontal_range: float = float(_current_attack.get("range", 240.0))
-	var vertical_range: float = float(_current_attack.get("vertical", 120.0))
-
-	if difference.x * facing < -25.0:
-		return
-	if absf(difference.x) > horizontal_range or absf(difference.y) > vertical_range:
-		return
-
-	if attack_kind == "pull" and _player.has_method("apply_pull"):
-		_player.apply_pull(global_position, 250.0)
-
-	var damage: int = int(_current_attack.get("damage", 16))
-	var label: String = String(_current_attack.get("name", "Boss 攻擊"))
-	var knockback := Vector2(facing * 260.0, -185.0)
-	_player.receive_boss_attack(damage, self, label, knockback)
-
-
 func take_damage(amount: int, _source: Node = null) -> void:
-	if state == State.DEFEATED:
+	if state == State.DEFEATED or amount <= 0:
 		return
 	health = maxi(0, health - amount)
 	phase_two = health <= int(float(maximum_health) * 0.5)
 	health_changed.emit(health, maximum_health)
-
 	if health <= 0:
 		state = State.DEFEATED
 		velocity = Vector2.ZERO
 		collision_layer = 0
 		collision_mask = 0
+		_attack_hitbox.call("deactivate")
+		_hurtbox.call("set_enabled", false)
 		if is_instance_valid(body_shape):
 			body_shape.set_deferred("disabled", true)
 		defeated.emit(get_boss_display_name())
 	else:
 		state = State.STAGGERED
 		_state_timer = 0.24
+		_attack_hitbox.call("deactivate")
 		velocity.x = -facing * 95.0
 
 
@@ -210,10 +234,12 @@ func on_player_parried(_player_node: Node) -> void:
 	health = maxi(0, health - 14)
 	phase_two = health <= int(float(maximum_health) * 0.5)
 	health_changed.emit(health, maximum_health)
+	_attack_hitbox.call("deactivate")
 	if health <= 0:
 		state = State.DEFEATED
 		collision_layer = 0
 		collision_mask = 0
+		_hurtbox.call("set_enabled", false)
 		if is_instance_valid(body_shape):
 			body_shape.set_deferred("disabled", true)
 		defeated.emit(get_boss_display_name())

@@ -1,8 +1,7 @@
 extends RefCounted
 class_name KuroganeInputSetup
 
-## Runtime input defaults. Actions are also used by keyboard and gamepad.
-## This keeps the project playable without manually editing InputMap in Godot.
+## Runtime input defaults shared by keyboard and controller.
 
 static func ensure_defaults() -> void:
 	_bind_key("move_left", KEY_A)
@@ -16,6 +15,8 @@ static func ensure_defaults() -> void:
 	_bind_key("parry", KEY_K)
 	_bind_mouse("parry", MOUSE_BUTTON_RIGHT)
 	_bind_key("heal", KEY_Q)
+	_bind_key("skill_primary", KEY_F)
+	_bind_key("skill_secondary", KEY_G)
 	_bind_key("interact", KEY_E)
 	_bind_key("restart_encounter", KEY_R)
 	_bind_key("select_boss_1", KEY_1)
@@ -29,6 +30,8 @@ static func ensure_defaults() -> void:
 	_bind_button("attack", JOY_BUTTON_X)
 	_bind_button("parry", JOY_BUTTON_Y)
 	_bind_button("heal", JOY_BUTTON_RIGHT_SHOULDER)
+	_bind_button("skill_primary", JOY_BUTTON_LEFT_SHOULDER)
+	_bind_button("skill_secondary", JOY_BUTTON_RIGHT_STICK)
 	_bind_button("interact", JOY_BUTTON_START)
 
 

@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/chaos_ronin_controller.gd" id="1_controller"]
+[ext_resource type="Script" path="res://scripts/enemies/chaos_ronin_visual.gd" id="2_visual"]
+
+[sub_resource type="CapsuleShape2D" id="RoninBody"]
+radius = 24.0
+height = 92.0
+
+[node name="ChaosRonin" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+floor_snap_length = 8.0
+script = ExtResource("1_controller")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RoninBody")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("2_visual")

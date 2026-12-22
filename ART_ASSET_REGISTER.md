@@ -51,3 +51,12 @@ Only assets that are actually shipped in the game need to be included in the Ste
 | PROTO-REST-SHRINE-VECTOR-001 | `game/scripts/world/rest_shrine_placeholder.gd` | Prototype only | Save / respawn point visual test | Procedural vector prop; must be replaced by final shrine art |
 
 No generated sprite sheets, character images, Boss images or audio files were created in this milestone. Keep these records separate from approved and shipped art.
+
+
+## 2026-12-22 — Combat prototype placeholders
+
+| Asset ID | File | Status | Purpose | Notes |
+|---|---|---|---|---|
+| PROTO-CHAOS-RONIN-VECTOR-001 | game/scripts/enemies/chaos_ronin_visual.gd | Prototype only | Chaos Ronin training enemy silhouette | Drawn procedurally in GDScript; not final art or sprite animation |
+
+No generated sprite or audio assets were added in this combat-and-skills milestone.
