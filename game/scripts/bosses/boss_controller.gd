@@ -126,36 +126,36 @@ func _get_attack_profiles() -> Array:
 	if boss_kind == 0:
 		if phase_two:
 			return [
-				{"name":"獅舞・躍撲", "kind":"charge", "windup":0.72, "duration":0.34, "recover":0.92, "damage":18, "range":175.0, "vertical":128.0, "speed":540.0},
-				{"name":"龍舞・盤身掃擊", "kind":"sweep", "windup":0.92, "duration":0.27, "recover":0.98, "damage":21, "range":310.0, "vertical":150.0},
-				{"name":"雙瑞・交錯合舞", "kind":"double_sweep", "windup":1.18, "duration":0.30, "recover":1.25, "damage":24, "range":360.0, "vertical":190.0}
+				{"name":"獅舞・躍撲", "kind":"charge", "windup":0.72, "duration":0.34, "recover":0.92, "damage":1, "range":175.0, "vertical":128.0, "speed":540.0},
+				{"name":"龍舞・盤身掃擊", "kind":"sweep", "windup":0.92, "duration":0.27, "recover":0.98, "damage":2, "range":310.0, "vertical":150.0},
+				{"name":"雙瑞・交錯合舞", "kind":"double_sweep", "windup":1.18, "duration":0.30, "recover":1.25, "damage":2, "range":360.0, "vertical":190.0}
 			]
 		return [
-			{"name":"獅舞・躍撲", "kind":"charge", "windup":0.82, "duration":0.32, "recover":1.05, "damage":17, "range":165.0, "vertical":122.0, "speed":500.0},
-			{"name":"龍舞・盤身掃擊", "kind":"sweep", "windup":1.02, "duration":0.26, "recover":1.08, "damage":19, "range":285.0, "vertical":142.0}
+			{"name":"獅舞・躍撲", "kind":"charge", "windup":0.82, "duration":0.32, "recover":1.05, "damage":1, "range":165.0, "vertical":122.0, "speed":500.0},
+			{"name":"龍舞・盤身掃擊", "kind":"sweep", "windup":1.02, "duration":0.26, "recover":1.08, "damage":1, "range":285.0, "vertical":142.0}
 		]
 
 	if boss_kind == 1:
 		if phase_two:
 			return [
-				{"name":"天狗扇・裂風", "kind":"wind_wave", "windup":0.72, "duration":0.24, "recover":0.82, "damage":17, "range":470.0, "vertical":82.0},
-				{"name":"天狗・俯衝", "kind":"charge", "windup":0.82, "duration":0.38, "recover":0.92, "damage":22, "range":185.0, "vertical":148.0, "speed":700.0},
-				{"name":"亂風柱", "kind":"wind_wave", "windup":1.05, "duration":0.30, "recover":1.10, "damage":19, "range":360.0, "vertical":170.0}
+				{"name":"天狗扇・裂風", "kind":"wind_wave", "windup":0.72, "duration":0.24, "recover":0.82, "damage":1, "range":470.0, "vertical":82.0},
+				{"name":"天狗・俯衝", "kind":"charge", "windup":0.82, "duration":0.38, "recover":0.92, "damage":2, "range":185.0, "vertical":148.0, "speed":700.0},
+				{"name":"亂風柱", "kind":"wind_wave", "windup":1.05, "duration":0.30, "recover":1.10, "damage":1, "range":360.0, "vertical":170.0}
 			]
 		return [
-			{"name":"天狗扇・裂風", "kind":"wind_wave", "windup":0.88, "duration":0.22, "recover":0.98, "damage":16, "range":430.0, "vertical":78.0},
-			{"name":"天狗・俯衝", "kind":"charge", "windup":1.02, "duration":0.34, "recover":1.16, "damage":21, "range":175.0, "vertical":138.0, "speed":650.0}
+			{"name":"天狗扇・裂風", "kind":"wind_wave", "windup":0.88, "duration":0.22, "recover":0.98, "damage":1, "range":430.0, "vertical":78.0},
+			{"name":"天狗・俯衝", "kind":"charge", "windup":1.02, "duration":0.34, "recover":1.16, "damage":2, "range":175.0, "vertical":138.0, "speed":650.0}
 		]
 
 	if phase_two:
 		return [
-			{"name":"橋姬・長袖橫掃", "kind":"sweep", "windup":0.75, "duration":0.30, "recover":0.90, "damage":19, "range":320.0, "vertical":125.0},
-			{"name":"橋下牽引", "kind":"pull", "windup":0.96, "duration":0.34, "recover":1.02, "damage":16, "range":460.0, "vertical":220.0},
-			{"name":"水鏡・反流", "kind":"wind_wave", "windup":1.04, "duration":0.28, "recover":1.12, "damage":21, "range":460.0, "vertical":100.0}
+			{"name":"橋姬・長袖橫掃", "kind":"sweep", "windup":0.75, "duration":0.30, "recover":0.90, "damage":1, "range":320.0, "vertical":125.0},
+			{"name":"橋下牽引", "kind":"pull", "windup":0.96, "duration":0.34, "recover":1.02, "damage":1, "range":460.0, "vertical":220.0},
+			{"name":"水鏡・反流", "kind":"wind_wave", "windup":1.04, "duration":0.28, "recover":1.12, "damage":2, "range":460.0, "vertical":100.0}
 		]
 	return [
-		{"name":"橋姬・長袖橫掃", "kind":"sweep", "windup":0.92, "duration":0.28, "recover":1.05, "damage":18, "range":295.0, "vertical":118.0},
-		{"name":"橋下牽引", "kind":"pull", "windup":1.12, "duration":0.32, "recover":1.18, "damage":15, "range":420.0, "vertical":210.0}
+		{"name":"橋姬・長袖橫掃", "kind":"sweep", "windup":0.92, "duration":0.28, "recover":1.05, "damage":1, "range":295.0, "vertical":118.0},
+		{"name":"橋下牽引", "kind":"pull", "windup":1.12, "duration":0.32, "recover":1.18, "damage":1, "range":420.0, "vertical":210.0}
 	]
 
 
