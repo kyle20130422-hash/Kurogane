@@ -1,22 +1,28 @@
 KUROGANE Codex 接手任務 — 最新 GitHub 版本
 
-請同步 kyle20130422-hash/Kurogane 的 main 分支，先讀取 AGENTS.md、CODEX_HANDOFF.md（包括第 13.2 節）與 game/TEST_ARENA_GUIDE.md。不要重寫已存在的控制器或戰鬥系統。
+請同步 kyle20130422-hash/Kurogane 的 main 分支，先讀取 AGENTS.md、CODEX_HANDOFF.md（尤其第 13.2 至 13.4 節）、WORLD_ATLAS.md、game/SAKURACHO_ROUTE_GUIDE.md 與 game/COMBAT_AND_SKILLS.md。不要重寫已存在的玩家、戰鬥、房間或存檔系統。
 
-最新新增的玩家生命系統：
-- game/scripts/ui/heart_health_display.gd：程式繪製逐顆滿心／空心 UI，不用圖片資源。
-- 玩家預設 5 顆心；一般 Boss 命中扣 1 顆，重型招式扣 2 顆。
-- 治療一次補 1 顆，需施放時間並消耗 1 格靈息；目前有 3 格靈息。
-- 息燈補滿生命與靈息。
-- Boss 仍保留獨立數值生命條。
-- 所有 Boss、玩家和場景圖形仍是程式向量 placeholder，沒有生成正式 sprite sheet。
+目前正式遊戲入口：
+- game/scenes/main.tscn：正式遊戲入口，SK-01 枯橋入口 → SK-02 櫻石坡 → SK-03 南町門。
+- game/scripts/world/route_controller.gd：房間切換、玩家出生、息燈、HUD 與敵人持續狀態。
+- game/scripts/world/sakuracho_room.gd：房間碰撞與程式化背景 blockout；房間 ID 必須依 WORLD_ATLAS.md。
+- game/scripts/systems/save_game.gd：Autoload SaveGame，JSON 存於 user://kurogane_save_01.json。
+- game/scenes/testing/combat_test_arena.tscn：保留的戰鬥除錯場，不是正式啟動場景。
+- SK-03 南町門息燈是首個正式檢查點；死亡回最近檢查點。混沌浪人敗北旗標會即時保存。
+- 玩家五顆心；治療補一心並消耗靈息；風切、破雲斬為兩個主動技能。技能解鎖和兩個裝備槽變更會保存。
 
-請優先完成真正 Godot 4.8 Standard 驗證：
+目前需遵守：
+- Godot 4.8 Standard / GDScript，不使用 .NET。
+- 1920×1080、16:9。
+- 場景視覺、主角、敵人、息燈均仍是程式向量 placeholder；未有正式 sprite sheet。
+- 使用者暫時要求正式圖片額度恢復前不再生成圖片。不要生成圖片或將 placeholder 誤稱為最終美術。
+- 使用者不需要手動修改 GDScript 或建立 Godot 節點；由 Codex 處理程式、場景與測試。
+
+每次程式變更都必須使用 Godot 4.8 Windows CI 確認：
 1. headless import：--headless --path game --editor --quit。
 2. main scene smoke test：--headless --path game --quit-after 3。
-3. 修正所有 parser、scene load、型別與 UI 路徑問題。
-4. 在視覺模式確認五顆心格的間距、滿心／空心、受擊扣心、治療補心、死亡重生與息燈補滿。
-5. 確認一般 Boss 招式扣一顆、重型招式扣兩顆，無敵時間不會重複扣心。
-6. 修復 Windows Godot Console workflow，成功匯出 EXE/PCK 並上傳 artifact。
-7. 不得將「提交 GitHub」說成已測試或已可玩；只有真實 build 成功才交付測試檔。
+3. Windows Desktop export 並確認 EXE/PCK。
+4. 只有最新 commit 的 workflow 成功，才可交付 Windows build。
+5. 人眼遊玩驗收仍要由使用者下載測試版後完成；自動建置成功不代表玩法已由使用者確認。
 
-完成驗證後，再開始下一階段：正式 hitbox／hurtbox 戰鬥判定與一隻一般敵人。
+目前未完成：SK-04 櫻街、紙翅引燈隊互動、SK-05 祭禮巷、SK-06 百戲祭場與龍獅雙瑞正式劇情戰；正式美術／音訊、技能裝備 UI、存檔槽 UI、多槽與壞檔備份仍在後續。
