@@ -42,3 +42,7 @@ Boss 攻擊採「預警 → 攻擊 → 恢復」狀態，玩家可閃避或彈�
 - 尚未完成正式 SK-01 至 SK-06 房間流程、完整存檔系統、Boss 淨化劇情或控制器重新綁定 UI。
 - 目前自動建置 workflow 仍需 Godot 4.8 Console 執行檔驗證；此原型尚未取得成功 Windows export 的證明。
 - 下一個工作：Codex 同步這些 GitHub 檔案，執行 Godot 4.8 headless import／scene smoke test，修正實際錯誤，然後輸出 Windows 測試包。
+
+
+## 姿勢顯示（暫代）
+目前程式向量角色已按狀態切換待機、跑步、跳躍／下落、閃避、三段刀擊、彈刀、治療及受擊姿勢。它仍不是正式 Sprite sheet 或逐格動畫，只是用來先測試角色操作與視覺回饋。
