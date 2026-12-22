@@ -401,3 +401,11 @@ Steam 是成品發行平台，不是目前開發起點。最後成品必須有�
 - 治療有施放時間，息燈可補滿生命與靈息，倒下後能重生。
 - R 能在任何狀態下重置遭遇，包括玩家倒下後。
 - 測試場只能被標記為開發原型，不可標記成正式 SK-01／SK-06 關卡。
+
+
+### 13.1 追加修正（2026-12-22 同日後續提交）
+
+- 主角 placeholder 現已依 gameplay state 做程式姿勢變化：待機呼吸、跑步擺腿、跳躍／下落姿勢、閃避低身、三段攻擊不同刀勢、彈刀架勢、治療動作、受擊顏色變化與披巾拖曳。
+- `game/scenes/player/player.tscn` 的 Player collision mask 已加入 Boss layer（mask = 5），使玩家與一般地形和 Boss 都能發生物理碰撞。
+- 這仍然不是 Sprite sheet 或真正逐格動畫。視覺呈現是 GDScript 向量繪圖，之後要以正式原創透明 Sprite sheet 取代，不應重寫 controller。
+- 這些後續變更也尚未經 Godot 4.8 parser／執行器驗證。
