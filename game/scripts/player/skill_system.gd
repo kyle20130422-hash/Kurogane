@@ -66,6 +66,7 @@ func unlock_skill(skill_id: String) -> bool:
 		return false
 	unlocked_skill_ids.append(skill_id)
 	skills_changed.emit()
+	_persist_skill_state()
 	return true
 
 
@@ -76,7 +77,44 @@ func equip_skill(slot: int, skill_id: String) -> bool:
 		return false
 	equipped_skill_ids[slot] = skill_id
 	skills_changed.emit()
+	_persist_skill_state()
 	return true
+
+
+
+func load_save_data(save_data: Dictionary) -> void:
+	if save_data.is_empty():
+		return
+	var loaded_unlocked: Array[String] = []
+	var raw_unlocked: Variant = save_data.get("unlocked_skill_ids", [])
+	if raw_unlocked is Array:
+		for raw_id in raw_unlocked:
+			var skill_id := String(raw_id)
+			if SKILL_CATALOG.has(skill_id) and not loaded_unlocked.has(skill_id):
+				loaded_unlocked.append(skill_id)
+	if not loaded_unlocked.is_empty():
+		unlocked_skill_ids = loaded_unlocked
+
+	var raw_equipped: Variant = save_data.get("equipped_skill_ids", [])
+	if raw_equipped is Array:
+		for slot in range(mini(equipped_skill_ids.size(), raw_equipped.size())):
+			var skill_id := String(raw_equipped[slot])
+			if SKILL_CATALOG.has(skill_id) and unlocked_skill_ids.has(skill_id):
+				equipped_skill_ids[slot] = skill_id
+	skills_changed.emit()
+
+
+func get_save_data() -> Dictionary:
+	return {
+		"unlocked_skill_ids": unlocked_skill_ids.duplicate(),
+		"equipped_skill_ids": equipped_skill_ids.duplicate()
+	}
+
+
+func _persist_skill_state() -> void:
+	var save_node := get_node_or_null("/root/SaveGame")
+	if save_node != null and save_node.has_method("update_skill_state"):
+		save_node.call("update_skill_state", get_save_data())
 
 
 func add_spirit(amount: int = 1) -> void:
