@@ -58,6 +58,10 @@ func _process(delta: float) -> void:
 
 func _load_room(room_id: String) -> void:
 	current_room_id = room_id
+	if is_instance_valid(active_enemy):
+		active_enemy.queue_free()
+	active_enemy = null
+	active_shrine = null
 	if is_instance_valid(active_room):
 		active_room.queue_free()
 	active_room = ROOM_SCRIPT.new() as Node2D
