@@ -24,7 +24,7 @@ func load_progress() -> bool:
 		return false
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	file.close()
-	if not parsed is Dictionary:
+	if not (parsed is Dictionary):
 		push_warning("KUROGANE save data is invalid; a new save will be created.")
 		_data = {}
 		return false
@@ -33,9 +33,9 @@ func load_progress() -> bool:
 		push_warning("KUROGANE save version is unsupported; a new save will be created.")
 		_data = {}
 		return false
-	if not _data.get("world_flags", {}) is Dictionary:
+	if not (_data.get("world_flags", {}) is Dictionary):
 		_data["world_flags"] = {}
-	if not _data.get("skills", {}) is Dictionary:
+	if not (_data.get("skills", {}) is Dictionary):
 		_data["skills"] = {}
 	return true
 
@@ -103,6 +103,8 @@ func get_skill_state() -> Dictionary:
 
 
 func update_skill_state(skill_state: Dictionary) -> void:
+	if _data.is_empty():
+		initialize_if_needed("SK-01", Vector2(160.0, 850.0))
 	_data["skills"] = skill_state.duplicate(true)
 	save_progress()
 
