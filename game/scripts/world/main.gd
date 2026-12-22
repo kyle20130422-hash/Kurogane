@@ -27,7 +27,7 @@ var _status_timer: float = 0.0
 
 func _ready() -> void:
 	INPUT_SETUP.ensure_defaults()
-	get_window().title = "KUROGANE — 黒鉄 | 戰鬥測試場"
+	get_tree().root.title = "KUROGANE — 黒鉄 | 戰鬥測試場"
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	_spawn_player()
