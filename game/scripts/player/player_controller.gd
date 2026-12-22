@@ -212,6 +212,8 @@ func _start_dash(move_input: float) -> void:
 	_dash_timer = DASH_DURATION
 	_dash_cooldown_timer = DASH_COOLDOWN
 	_attack_timer = 0.0
+	_attack_hit_delay = 0.0
+	_attack_hit_applied = true
 	attack_pose = false
 
 
@@ -229,6 +231,8 @@ func _start_heal() -> void:
 	healing = true
 	_heal_timer = 0.72
 	_attack_timer = 0.0
+	_attack_hit_delay = 0.0
+	_attack_hit_applied = true
 	velocity.x = 0.0
 
 
@@ -287,7 +291,31 @@ func rest_at_shrine(point: Vector2) -> void:
 	health_changed.emit(health, maximum_health)
 
 
+func reset_for_test(point: Vector2) -> void:
+	_respawn_point = point
+	global_position = point
+	velocity = Vector2.ZERO
+	health = maximum_health
+	heal_charges = maximum_heal_charges
+	_death_timer = 0.0
+	_hurt_timer = 0.9
+	_dash_timer = 0.0
+	_dash_cooldown_timer = 0.0
+	_parry_timer = 0.0
+	_parry_cooldown_timer = 0.0
+	_attack_timer = 0.0
+	_attack_hit_delay = 0.0
+	_attack_recovery_timer = 0.0
+	_combo_window_timer = 0.0
+	_heal_timer = 0.0
+	healing = false
+	attack_pose = false
+	parry_active = false
+	health_changed.emit(health, maximum_health)
+
+
 func _respawn() -> void:
+	_death_timer = 0.0
 	global_position = _respawn_point
 	velocity = Vector2.ZERO
 	health = maximum_health
