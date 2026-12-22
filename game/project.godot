@@ -7,10 +7,10 @@ config_version=5
 
 config/name="KUROGANE"
 config/description="A 2D Japanese dark-fantasy action-adventure."
-config/version="0.6.0"
+config/version="0.7.0"
 run/main_scene="res://scenes/main.tscn"
 
-[display]
+[autoload]\n\nSaveGame="*res://scripts/systems/save_game.gd"\n\n[display]
 
 window/size/viewport_width=1920
 window/size/viewport_height=1080
