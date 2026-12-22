@@ -1,0 +1,11 @@
+KUROGANE Codex 接手任務
+
+請先讀取儲存庫根目錄的 AGENTS.md 與 CODEX_HANDOFF.md，依交接包執行，不要只做摘要。
+
+你接手的是 kyle20130422-hash/Kurogane 的 main 分支。先檢查最新 HEAD、工作樹、最近提交、GitHub Actions 狀態，然後讀取交接文件列出的世界觀、美術、玩法、地圖與技術規格文件。
+
+第一優先是修復 .github/workflows/godot-windows-build.yml：目前 Godot 4.8 Windows headless workflow 最近已知 run 51022171240 失敗，現有配置使用 GUI exe 路徑啟動 headless。確認 console exe、export templates、PowerShell exit code、preset 與輸出路徑後，實際執行 CI 並確認成功。
+
+CI 成功後，直接在 game/ 內開始建立落櫻鎮第一個可玩垂直切片。不要把根目錄 index.html 當成正式遊戲。使用 Godot 4.8 Standard / GDScript，不用 .NET。使用者不會畫畫或寫程式，請你負責程式、場景、原創美術整合、測試和 Windows 打包；使用者只負責方向與遊玩測試。
+
+嚴格遵守主角外觀、世界觀結局、房間 ID、Boss 設計與美術原創性。不要把概念 moodboard 或 placeholder 說成正式資產。每項功能都要有真實測試結果；不要宣稱已產出可玩 EXE，除非確實完成 Windows export。
