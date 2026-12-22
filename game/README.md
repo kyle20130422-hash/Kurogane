@@ -35,8 +35,8 @@ See [SAKURACHO_ROUTE_GUIDE.md](SAKURACHO_ROUTE_GUIDE.md) for route controls and 
 | Wind Slash | F | LB |
 | Sky Cleave | G | Right-stick click |
 | Interact with shrine | E | Start |
-| Select Dragon-Lion / Tengu / Hashihime | 1 / 2 / 3 | — |
-| Restart encounter | R | — |
+
+Boss selection (1/2/3) and encounter reset (R) are available only in the preserved `scenes/testing/combat_test_arena.tscn` debug scene.
 
 ## Combat and skills
 
