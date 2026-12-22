@@ -109,7 +109,7 @@ func _face_player() -> void:
 
 func _begin_attack() -> void:
 	_face_player()
-	var profiles: Array[Dictionary] = _get_attack_profiles()
+	var profiles: Array = _get_attack_profiles()
 	if profiles.is_empty():
 		return
 	_current_attack = profiles[_attack_index % profiles.size()]
@@ -122,7 +122,7 @@ func _begin_attack() -> void:
 	_attack_hit_applied = false
 
 
-func _get_attack_profiles() -> Array[Dictionary]:
+func _get_attack_profiles() -> Array:
 	if boss_kind == 0:
 		if phase_two:
 			return [
