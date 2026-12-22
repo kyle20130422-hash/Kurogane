@@ -33,5 +33,11 @@
 - `.gitignore` 已忽略 `game/.godot/` 與 `game/builds/`；不要提交匯入快取或建置輸出。
 - 每次有意義的程式變更都應跑相關測試；若環境無法執行 Godot，明確標記未驗證，不得假裝已通過。
 
-## 目前第一優先
-先修復 `.github/workflows/godot-windows-build.yml`。最近已知 run `51022171240` 失敗，現有 workflow 仍以 GUI 執行檔路徑啟動 headless 命令。詳情與修復方向見 `CODEX_HANDOFF.md`。CI 穩定後，再開始建立落櫻鎮第一個可玩垂直切片。
+## 目前第一優先（依最新 main 狀態）
+- Godot 4.8 Windows CI 已修復並在 2026-12-22 多次成功；不要再照搬舊故障描述。
+- 正式啟動入口為 `game/scenes/main.tscn`，應載入 SK-01 至 SK-03 的落櫻鎮路線。
+- 舊戰鬥測試場保留在 `game/scenes/testing/combat_test_arena.tscn`，可用於驗證三 Boss、混沌浪人和秘技，不要覆蓋或刪除。
+- 存檔由 Autoload `SaveGame` 管理，資料寫入 `user://kurogane_save_01.json`；SK-03 南町門息燈是目前唯一推進檢查點的位置。
+- 房間 ID、連接與顯示名稱依 `WORLD_ATLAS.md`。本次只完成 SK-01、SK-02、SK-03，不可假稱 SK-04 已可探索。
+- 角色、敵人、場景仍是程式化 placeholder。使用者曾要求圖片生成額度恢復前暫停生成正式圖片；不要主動生成圖片或將向量 placeholder 稱為正式美術。
+- 每次變更仍須由 GitHub Actions 的 Godot 4.8 parser、main-scene smoke test 和 Windows export 實際確認。
