@@ -22,11 +22,11 @@ const DASH_COOLDOWN: float = 0.58
 const PARRY_WINDOW: float = 0.19
 const PARRY_COOLDOWN: float = 0.48
 
-@export var maximum_health: int = 100
+@export_range(1, 12, 1) var maximum_health: int = 5
 @export var maximum_heal_charges: int = 3
-@export var heal_amount: int = 42
+@export_range(1, 3, 1) var heal_amount: int = 1
 
-var health: int = 100
+var health: int = 5
 var heal_charges: int = 3
 var facing: float = 1.0
 var attack_stage: int = 0
@@ -240,8 +240,10 @@ func _finish_heal() -> void:
 	if not healing:
 		return
 	healing = false
-	heal_charges = maxi(0, heal_charges - 1)
+	var previous_health: int = health
 	health = mini(maximum_health, health + heal_amount)
+	if health > previous_health:
+		heal_charges = maxi(0, heal_charges - 1)
 	health_changed.emit(health, maximum_health)
 
 
