@@ -169,8 +169,8 @@ func _start_attack() -> void:
 	if healing or _death_timer > 0.0 or _attack_recovery_timer > 0.0:
 		return
 
-	if _combo_window_timer > 0.0:
-		attack_stage = mini(attack_stage + 1, 3)
+	if _combo_window_timer > 0.0 and attack_stage < 3:
+		attack_stage += 1
 	else:
 		attack_stage = 1
 
