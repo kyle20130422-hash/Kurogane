@@ -98,10 +98,10 @@ func _draw() -> void:
 		"SK-03":
 			sky_top = Color(0.10, 0.12, 0.16)
 			sky_bottom = Color(0.29, 0.22, 0.20)
-	draw_rect(Rect2(0.0, 0.0, ROOM_WIDTH, 1080.0), sky_top)
 	for band in range(8):
 		var y := float(band) * 140.0
-		draw_rect(Rect2(0.0, y, ROOM_WIDTH, 140.0), sky_bottom, false, 1.0)
+		var blend := float(band + 1) / 8.0
+		draw_rect(Rect2(0.0, y, ROOM_WIDTH, 140.0), sky_top.lerp(sky_bottom, blend))
 
 	_draw_mountains()
 	match room_id:
@@ -113,6 +113,7 @@ func _draw() -> void:
 			_draw_south_gate()
 	draw_rect(Rect2(0.0, 900.0, ROOM_WIDTH, 180.0), Color(0.13, 0.12, 0.12))
 	draw_line(Vector2(0.0, 900.0), Vector2(ROOM_WIDTH, 900.0), Color(0.45, 0.39, 0.32), 5.0)
+	_draw_platforms()
 
 
 func _draw_mountains() -> void:
@@ -128,6 +129,21 @@ func _draw_mountains() -> void:
 		Vector2(1920, 900), Vector2(0, 900)
 	])
 	draw_colored_polygon(near, Color(0.18, 0.17, 0.17, 0.96))
+
+
+func _draw_platforms() -> void:
+	var platform_color := Color(0.37, 0.33, 0.29)
+	match room_id:
+		"SK-01":
+			draw_rect(Rect2(495.0, 818.0, 230.0, 24.0), platform_color)
+			draw_rect(Rect2(995.0, 778.0, 250.0, 24.0), platform_color)
+		"SK-02":
+			draw_rect(Rect2(385.0, 793.0, 250.0, 24.0), platform_color)
+			draw_rect(Rect2(782.5, 733.0, 235.0, 24.0), platform_color)
+			draw_rect(Rect2(1160.0, 798.0, 260.0, 24.0), platform_color)
+		"SK-03":
+			draw_rect(Rect2(645.0, 849.0, 230.0, 22.0), platform_color)
+			draw_rect(Rect2(1190.0, 819.0, 280.0, 22.0), platform_color)
 
 
 func _draw_broken_bridge() -> void:
