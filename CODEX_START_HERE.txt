@@ -1,11 +1,30 @@
-KUROGANE Codex 接手任務
+KUROGANE Codex 接手任務 — 2026-12-22 最新版
 
-請先讀取儲存庫根目錄的 AGENTS.md 與 CODEX_HANDOFF.md，依交接包執行，不要只做摘要。
+請先讀取儲存庫根目錄的 AGENTS.md 與 CODEX_HANDOFF.md，尤其是 CODEX_HANDOFF.md 第 13 節的最新實作狀態。
 
-你接手的是 kyle20130422-hash/Kurogane 的 main 分支。先檢查最新 HEAD、工作樹、最近提交、GitHub Actions 狀態，然後讀取交接文件列出的世界觀、美術、玩法、地圖與技術規格文件。
+儲存庫：kyle20130422-hash/Kurogane
+分支：main
+正式專案：game/（Godot 4.8 Standard / GDScript）
+請先同步最新 main。玩家控制、通用 Boss AI、龍獅雙瑞／天狗／橋姬三個 Boss 場景，以及開發戰鬥測試場都已經由 ChatGPT 寫入 GitHub。不要重寫既有功能，也不要只做文字摘要。
 
-第一優先是修復 .github/workflows/godot-windows-build.yml：目前 Godot 4.8 Windows headless workflow 最近已知 run 51022171240 失敗，現有配置使用 GUI exe 路徑啟動 headless。確認 console exe、export templates、PowerShell exit code、preset 與輸出路徑後，實際執行 CI 並確認成功。
+你的工作是接手同步後的程式並負責 Godot 實際驗證：
+1. 檢查最新 HEAD、工作樹和檔案清單。
+2. 讀取 AGENTS.md、CODEX_HANDOFF.md 和 game/TEST_ARENA_GUIDE.md。
+3. 用 Godot 4.8 Standard 執行 headless import：--headless --path game --editor --quit。
+4. 修正所有 GDScript parser、scene load、型別、物理和 UI 路徑錯誤；不要刪除既有玩法以求通過。
+5. 執行主場景 smoke test：--headless --path game --quit-after 3。
+6. 修復 .github/workflows/godot-windows-build.yml 的 Console executable 與 PowerShell exit code 問題，然後實際執行 Windows Desktop export。
+7. 只有在 EXE/PCK 真正存在且 artifact 成功上傳時，才回報可下載的 Windows 測試版。
 
-CI 成功後，直接在 game/ 內開始建立落櫻鎮第一個可玩垂直切片。不要把根目錄 index.html 當成正式遊戲。使用 Godot 4.8 Standard / GDScript，不用 .NET。使用者不會畫畫或寫程式，請你負責程式、場景、原創美術整合、測試和 Windows 打包；使用者只負責方向與遊玩測試。
+本輪已有內容：
+- 玩家移動、跳躍緩衝／離地寬限、短按跳躍控制、地面閃避、三段刀擊、彈刀、治療、生命和息燈重生。
+- 鍵盤／滑鼠／控制器的預設輸入對應。
+- 龍獅雙瑞、天狗、橋姬三種 Boss attack profile、前搖／攻擊／恢復／失衡狀態和半血第二階段。
+- 數字鍵 1–3 切換 Boss，R 重置遭遇。
+- 所有目前外觀都是程式向量 placeholder；尚無正式角色 Sprite、Boss 圖片、逐格動畫或音效。這輪沒有生成圖片，請保留 placeholder 註記。
 
-嚴格遵守主角外觀、世界觀結局、房間 ID、Boss 設計與美術原創性。不要把概念 moodboard 或 placeholder 說成正式資產。每項功能都要有真實測試結果；不要宣稱已產出可玩 EXE，除非確實完成 Windows export。
+操作：A/D 或方向鍵、Space、J／左鍵、Shift、K／右鍵、Q、E；1／2／3 切換 Boss；R 重置。
+
+注意：目前只確認程式已寫入 GitHub，尚未宣稱 Godot parser、實際遊玩、Windows 匯出成功。不要將戰鬥測試場稱為正式劇情關卡，不要把 placeholder 說成最終美術。
+
+請直接開始匯入、修正、測試和建置，完成後以繁體中文回報實際結果。
