@@ -331,3 +331,73 @@ Steam 是成品發行平台，不是目前開發起點。最後成品必須有�
 - 若工作量很大，先完成一個可靠的切片，不要用一堆空場景或文件充數。
 - 不要每一小步都要求使用者批准；可逆且符合已定案方向的工作直接做。
 - 使用者回報 bug 時，先重現、定位並修改根因，不要只改顯示文字或用 workaround 掩蓋。
+
+
+---
+
+## 13. 2026-12-22 — 最新遊戲程式實作狀態（此節優先於上方舊狀態摘要）
+
+這一輪已把第一批可操作程式直接寫入 `game/`。Codex 接手時請先同步最新 `main`，不要把這些工作重新從零產生，也不要只將舊標題骨架拿來執行。
+
+### 已寫入 GitHub 的程式與場景
+
+**玩家**
+- `game/scripts/player/player_controller.gd`
+- `game/scripts/player/player_visual_placeholder.gd`
+- `game/scenes/player/player.tscn`
+- 功能：左右移動、地面／空中操控、跳躍、Coyote Time、Jump Buffer、短按跳躍控制跳高、地面閃避與冷卻、三段刀擊連段、受擊、生命值、短暫無敵、彈刀窗口、成功彈刀使 Boss 失衡、三格靈息治療、倒下後息燈重生。
+- 玩家視覺目前由程式向量繪製；它只是臨時 silhouette，不是正式 Sprite 或逐格動畫。
+
+**輸入**
+- `game/scripts/systems/input_setup.gd`
+- 於遊戲啟動時建立鍵盤、滑鼠和常見控制器預設，避免手動修改 InputMap。
+- 鍵盤：A/D 或方向鍵移動、Space 跳躍、J／滑鼠左鍵攻擊、Shift 閃避、K／滑鼠右鍵彈刀、Q 治療、E 互動、R 重置、1–3 切換 Boss。
+- 控制器：左類比移動、A 跳躍、X 攻擊、B 閃避、Y 彈刀、RB 治療、Start 互動。
+
+**Boss**
+- 通用系統：`game/scripts/bosses/boss_controller.gd`
+- 暫代外觀：`game/scripts/bosses/boss_visual_placeholder.gd`
+- 共用場景：`game/scenes/bosses/boss_encounter.tscn`
+- 個別遭遇：`dragon_lion.tscn`、`tengu.tscn`、`hashihime.tscn`
+- 龍獅雙瑞：獅舞躍撲、龍舞掃擊、半血後加入雙瑞合舞。
+- 天狗：扇風遠距攻擊、俯衝，半血後加強風勢。
+- 橋姬：長袖橫掃、橋下牽引、水鏡反流。
+- Boss 攻擊使用預警／攻擊／恢復／失衡／敗北狀態，玩家可閃避或精準彈刀。
+
+**測試場**
+- `game/scripts/world/main.gd`
+- `game/scripts/world/sakuracho_test_arena_art.gd`
+- `game/scripts/world/rest_shrine_placeholder.gd`
+- `game/scenes/main.tscn`
+- `game/scenes/world/rest_shrine.tscn`
+- `game/TEST_ARENA_GUIDE.md`
+- `game/project.godot` 專案版本更新為 0.5.0，保留 1920×1080、16:9、Godot 4.8 Standard。
+- 遊戲入口現在是開發用「戰鬥測試場」而不是正式劇情關卡，可用 1、2、3 切換三隻 Boss。
+- 場景背景、主角、Boss 和息燈均為程式向量 placeholder，沒有生成或加入任何圖片。
+
+### 必須清楚區分的狀態
+
+- **程式已寫入 GitHub：是。**
+- **在 Godot 4.8 完成匯入／解析：尚未確認。**
+- **在 Godot 4.8 實際執行測試場：尚未確認。**
+- **Windows EXE／PCK 成功匯出：尚未確認。**
+- **正式 Sprite、角色動畫圖片、Boss 美術、音效：尚未製作。**
+- **Steam 發行：仍是最終目標，並非已建立發行版。**
+
+本環境沒有安裝 Godot 4.8 執行檔，因此不能在此聲稱 GDScript 已通過 Godot parser。Codex 的下一步是同步 main，使用 Godot 4.8 Standard 執行：
+1. `--headless --path game --editor --quit`
+2. `--headless --path game --quit-after 3`
+3. 修正所有 parser、場景載入、型別和執行錯誤。
+4. 修復既有 Windows CI 的 Console executable 問題，然後真的跑 Windows export。
+5. 只有上述驗證成功後，才交付測試 build。
+
+### Codex 實際驗收清單
+- 玩家出生時腳底與地面相接，Boss 不會陷入地板。
+- 相機能追蹤玩家，房間 16:9 顯示正常。
+- 三隻 Boss 能使用數字鍵切換，生命條與名稱跟著更新。
+- 玩家三段刀擊能傷害 Boss，單次揮刀不重複命中同一 Boss。
+- Boss 前搖可辨識，地面閃避、跳躍或彈刀能避開／反制相應攻擊。
+- 彈刀成功會中斷 Boss 並給予反擊窗口。
+- 治療有施放時間，息燈可補滿生命與靈息，倒下後能重生。
+- R 能在任何狀態下重置遭遇，包括玩家倒下後。
+- 測試場只能被標記為開發原型，不可標記成正式 SK-01／SK-06 關卡。
