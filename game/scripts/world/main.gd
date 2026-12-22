@@ -11,7 +11,7 @@ const BOSS_SCENES: Array[PackedScene] = [
 @onready var actors: Node2D = $Actors
 @onready var boss_container: Node2D = $BossContainer
 @onready var shrine: Node2D = $Shrine
-@onready var player_health_bar: ProgressBar = $HUD/Panel/PlayerHealth
+@onready var player_hearts: Control = $HUD/Panel/PlayerHearts
 @onready var player_health_text: Label = $HUD/Panel/PlayerHealthText
 @onready var boss_health_bar: ProgressBar = $HUD/Panel/BossHealth
 @onready var boss_health_text: Label = $HUD/Panel/BossHealthText
@@ -111,10 +111,9 @@ func _refresh_hud() -> void:
 	if is_instance_valid(player):
 		var hp: int = int(player.get("health"))
 		var max_hp: int = int(player.get("maximum_health"))
-		player_health_bar.max_value = max_hp
-		player_health_bar.value = hp
-		player_health_text.text = "生命　%d / %d　　靈息　%d / %d" % [
-			hp, max_hp, int(player.get("heal_charges")), int(player.get("maximum_heal_charges"))
+		player_hearts.call("set_health", hp, max_hp)
+		player_health_text.text = "靈息　%d / %d" % [
+			int(player.get("heal_charges")), int(player.get("maximum_heal_charges"))
 		]
 
 	if is_instance_valid(active_boss):
