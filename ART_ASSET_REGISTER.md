@@ -39,3 +39,15 @@ For every new asset, add a row with:
 ## Steam AI-content disclosure
 
 Only assets that are actually shipped in the game need to be included in the Steam generative-AI Content Survey as pre-generated content. If any live-generated player-facing content is introduced in the future, document the safety guardrails and disclose it separately. Never claim concept-only files are shipped content.
+
+
+## 2026-12-22 — Gameplay placeholders (not shipping art)
+
+| Asset ID | File | Status | Purpose | Notes |
+|---|---|---|---|---|
+| PROTO-PLAYER-VECTOR-001 | `game/scripts/player/player_visual_placeholder.gd` | Prototype only | Player silhouette for movement / hitbox testing | Drawn procedurally in GDScript; not a sprite sheet, not approved final art, not a shipping asset |
+| PROTO-BOSS-VECTOR-001 | `game/scripts/bosses/boss_visual_placeholder.gd` | Prototype only | Distinct temporary silhouettes for Dragon-Lion, Tengu and Hashihime | Drawn procedurally in GDScript; no generated images used; must be replaced by original Boss art |
+| PROTO-SAKURACHO-BACKDROP-001 | `game/scripts/world/sakuracho_test_arena_art.gd` | Prototype only | Background composition for the combat test arena | Procedural background shapes only; not a final room background or marketing screenshot |
+| PROTO-REST-SHRINE-VECTOR-001 | `game/scripts/world/rest_shrine_placeholder.gd` | Prototype only | Save / respawn point visual test | Procedural vector prop; must be replaced by final shrine art |
+
+No generated sprite sheets, character images, Boss images or audio files were created in this milestone. Keep these records separate from approved and shipped art.
