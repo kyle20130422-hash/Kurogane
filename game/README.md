@@ -53,8 +53,8 @@ The player starts with five discrete heart masks. Standard attacks remove one he
 
 ## Protagonist sprite prototype
 
-- `assets/characters/protagonist_idle_walk_atlas.svg` is a transparent 4×2 atlas: four idle frames on row 1 and four walk-cycle frames on row 2.
-- The player visual router uses the atlas only for grounded idle and walking; combat, parry, dash, hurt, heal and airborne poses retain the existing procedural placeholder until their sprite sets are ready.
+- `assets/characters/protagonist_idle_walk_atlas.svg` is a transparent 4×5 atlas: idle, walk, jump/rise, fall and landing each occupy one four-frame row.
+- The player visual router uses the atlas for grounded movement and airborne movement/landing. Combat, parry, dash, hurt and healing retain the existing procedural placeholder until their sprite sets are ready.
 - This is the first vector-authored animation prototype, not final approved production art.
 
 ## Temporary art notice

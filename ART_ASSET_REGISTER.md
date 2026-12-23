@@ -78,3 +78,12 @@ No generated images, sprite sheets, animation frames or audio assets were added 
 | PROTO-PROTAGONIST-IDLE-WALK-001 | `game/assets/characters/protagonist_idle_walk_atlas.svg` | Prototype only | Eight-frame 4×2 atlas for grounded idle and walk loops | Hand-authored vector atlas with transparent background; four idle frames and four walk frames; side-facing right; not approved final illustration or final animation polish |
 
 The player scene now uses this atlas for grounded idle and walking. Attacks, parry, dash, hurt, healing and airborne poses continue to use the procedural fallback until their sprite sets are produced. The atlas follows the locked straw kasa, blank white mask, navy kimono with red trim, torn brown scarf, black hakama, leg wraps, sandals, single sheathed katana and waist pouch design. No ImageGen output was integrated as game art in this milestone.
+
+
+## 2026-12-23 — Protagonist jump / fall / land sprite atlas extension
+
+| Asset ID | File | Status | Purpose | Notes |
+|---|---|---|---|---|
+| PROTO-PROTAGONIST-AIR-001 | \`game/assets/characters/protagonist_idle_walk_atlas.svg\` | Prototype only | Four-frame jump/rise, fall and landing animation rows | Extends the existing transparent atlas to 4×5; reuses the locked character design and is routed by grounded transitions and vertical velocity. Not approved final art. |
+
+The air-state extension is hand-authored vector artwork in the same SVG atlas. It does not modify player movement physics or hitbox behavior. Human review of timing, silhouette and landing feel remains required.

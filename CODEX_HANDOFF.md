@@ -483,3 +483,12 @@ Steam 是成品發行平台，不是目前開發起點。最後成品必須有�
 - `game/scripts/player/player_visual_router.gd`：只在地面待機／走路時顯示新 Sprite；攻擊、彈刀、閃避、受擊、治療和空中狀態繼續顯示舊向量 fallback，避免破壞既有姿勢。
 - `game/scenes/player/player.tscn` 已接入 SpriteAnimation 與 FallbackVisual。
 - 本素材是首輪向量動畫 prototype，非最終批准美術；仍需檢查角色比例、腳底基線、步態節奏與遊戲實機觀感。
+
+
+### 13.6 主角起跳、下落與落地動畫（2026-12-23）
+
+- 將 \`protagonist_idle_walk_atlas.svg\` 擴充為 4 欄 × 5 列：待機、走路、跳躍／上升、下落、落地，每列各 4 格。
+- \`player_sprite_animator.gd\` 現在建立 idle、walk、jump、fall、land 五個 SpriteFrames 動畫。
+- \`player_visual_router.gd\` 依 \`is_on_floor()\` 與垂直速度切換空中動畫；由空中轉為接地時播放短暫落地動畫。
+- 攻擊、彈刀、閃避、受擊、治療仍由既有 procedural fallback 顯示，不更改戰鬥程式或移動物理。
+- 這是手工繪製的向量 prototype，尚非核准最終美術；CI 只驗證匯入、場景啟動與 Windows 匯出，人眼動作檢查仍待完成。
