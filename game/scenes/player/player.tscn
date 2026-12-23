@@ -1,8 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_controller"]
-[ext_resource type="Script" path="res://scripts/player/player_visual_placeholder.gd" id="2_visual"]
+[ext_resource type="Script" path="res://scripts/player/player_visual_router.gd" id="2_visual"]
 [ext_resource type="Script" path="res://scripts/player/skill_system.gd" id="3_skills"]
+[ext_resource type="Script" path="res://scripts/player/player_visual_placeholder.gd" id="4_fallback"]
+[ext_resource type="Script" path="res://scripts/player/player_sprite_animator.gd" id="5_sprite"]
 
 [sub_resource type="CapsuleShape2D" id="PlayerCapsule"]
 radius = 22.0
@@ -19,8 +21,15 @@ script = ExtResource("1_controller")
 shape = SubResource("PlayerCapsule")
 
 [node name="Visual" type="Node2D" parent="."]
-position = Vector2(0, 0)
 script = ExtResource("2_visual")
+
+[node name="SpriteAnimation" type="AnimatedSprite2D" parent="Visual"]
+position = Vector2(0, -25)
+scale = Vector2(0.76, 0.76)
+script = ExtResource("5_sprite")
+
+[node name="FallbackVisual" type="Node2D" parent="Visual"]
+script = ExtResource("4_fallback")
 
 [node name="SkillSystem" type="Node" parent="."]
 script = ExtResource("3_skills")

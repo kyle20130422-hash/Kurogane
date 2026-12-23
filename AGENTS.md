@@ -41,3 +41,9 @@
 - 房間 ID、連接與顯示名稱依 `WORLD_ATLAS.md`。本次只完成 SK-01、SK-02、SK-03，不可假稱 SK-04 已可探索。
 - 角色、敵人、場景仍是程式化 placeholder。使用者曾要求圖片生成額度恢復前暫停生成正式圖片；不要主動生成圖片或將向量 placeholder 稱為正式美術。
 - 每次變更仍須由 GitHub Actions 的 Godot 4.8 parser、main-scene smoke test 和 Windows export 實際確認。
+
+
+## Character animation integration
+- The current protagonist idle/walk atlas is `game/assets/characters/protagonist_idle_walk_atlas.svg`; do not overwrite or silently replace it.
+- Keep the player visual router split: sprite atlas for grounded idle/walk, existing procedural fallback for combat / dash / hurt / heal / airborne until corresponding reviewed sprite animations exist.
+- Keep the locked protagonist silhouette and gear: broad straw kasa, blank white mask, navy kimono with red trim, torn brown travel scarf, black hakama, leg wraps, sandals, one katana and one waist pouch. No heavy armor, skull mask, or dual blades.

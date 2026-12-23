@@ -51,6 +51,12 @@ Boss selection (1/2/3) and encounter reset (R) are available only in the preserv
 
 The player starts with five discrete heart masks. Standard attacks remove one heart; heavy Boss attacks can remove two. Resting at the shrine restores hearts and spirit.
 
+## Protagonist sprite prototype
+
+- `assets/characters/protagonist_idle_walk_atlas.svg` is a transparent 4×2 atlas: four idle frames on row 1 and four walk-cycle frames on row 2.
+- The player visual router uses the atlas only for grounded idle and walking; combat, parry, dash, hurt, heal and airborne poses retain the existing procedural placeholder until their sprite sets are ready.
+- This is the first vector-authored animation prototype, not final approved production art.
+
 ## Temporary art notice
 
 The player, Chaos Ronin, Bosses, shrine and environment currently use code-drawn vector placeholders. They are not final art, sprite sheets or animation frames. No generated image assets have been added in this milestone.

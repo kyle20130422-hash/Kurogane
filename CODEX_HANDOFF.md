@@ -472,3 +472,14 @@ Steam 是成品發行平台，不是目前開發起點。最後成品必須有�
 **Godot 注意事項**
 - Autoload 名稱是 `SaveGame`。任何呼叫必須保留這個專案名稱，不可誤寫成別的全域名稱。
 - 以 Godot 4.8 Standard 執行匯入、main-scene smoke test、Windows x64 export；只有最新 run 成功才可交付 build。
+
+
+### 13.5 主角待機與走路精靈圖（2026-12-23）
+
+已新增第一張可拆格透明精靈圖：
+- `game/assets/characters/protagonist_idle_walk_atlas.svg`：1024×512、4 欄 × 2 列、每格 256×256；上排四格 idle，下排四格 walk，角色朝右側身。
+- 外觀依鎖定設計：寬邊草斗笠、純白無表情面具、深藍和服紅襟、破褐披巾、黑袴、綁腿、草鞋、單把收鞘武士刀與腰間小布袋。
+- `game/scripts/player/player_sprite_animator.gd`：從 SVG AtlasTexture 建立 idle（4 FPS）與 walk（8 FPS）SpriteFrames。
+- `game/scripts/player/player_visual_router.gd`：只在地面待機／走路時顯示新 Sprite；攻擊、彈刀、閃避、受擊、治療和空中狀態繼續顯示舊向量 fallback，避免破壞既有姿勢。
+- `game/scenes/player/player.tscn` 已接入 SpriteAnimation 與 FallbackVisual。
+- 本素材是首輪向量動畫 prototype，非最終批准美術；仍需檢查角色比例、腳底基線、步態節奏與遊戲實機觀感。

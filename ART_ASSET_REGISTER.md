@@ -69,3 +69,12 @@ No generated sprite or audio assets were added in this combat-and-skills milesto
 | PROTO-SAKURACHO-ROOMS-001 | `game/scripts/world/sakuracho_room.gd` | Prototype only | Procedural background silhouettes and independent collision geometry for SK-01 to SK-03 | GDScript-drawn blockout; not final illustration, not a sprite asset, not a shipping-art approval |
 
 No generated images, sprite sheets, animation frames or audio assets were added in this route milestone.
+
+
+## 2026-12-23 — Protagonist idle / walk sprite atlas prototype
+
+| Asset ID | File | Status | Purpose | Notes |
+|---|---|---|---|---|
+| PROTO-PROTAGONIST-IDLE-WALK-001 | `game/assets/characters/protagonist_idle_walk_atlas.svg` | Prototype only | Eight-frame 4×2 atlas for grounded idle and walk loops | Hand-authored vector atlas with transparent background; four idle frames and four walk frames; side-facing right; not approved final illustration or final animation polish |
+
+The player scene now uses this atlas for grounded idle and walking. Attacks, parry, dash, hurt, healing and airborne poses continue to use the procedural fallback until their sprite sets are produced. The atlas follows the locked straw kasa, blank white mask, navy kimono with red trim, torn brown scarf, black hakama, leg wraps, sandals, single sheathed katana and waist pouch design. No ImageGen output was integrated as game art in this milestone.

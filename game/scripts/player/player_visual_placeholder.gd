@@ -8,6 +8,10 @@ func _draw() -> void:
 	var actor: Node = get_parent()
 	if actor == null:
 		return
+	if not actor.has_method("is_on_floor"):
+		actor = actor.get_parent()
+	if actor == null:
+		return
 
 	var velocity: Vector2 = actor.get("velocity")
 	var facing_direction: float = float(actor.get("facing"))

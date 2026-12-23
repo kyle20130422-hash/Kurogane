@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="512" viewBox="0 0 1024 512">
+<defs>
+<linearGradient id="robe" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#334d66"/><stop offset=".6" stop-color="#1b2d42"/><stop offset="1" stop-color="#101a28"/></linearGradient>
+<linearGradient id="scarf" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a17b55"/><stop offset="1" stop-color="#5d4030"/></linearGradient>
+<linearGradient id="straw" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c0a06b"/><stop offset="1" stop-color="#715536"/></linearGradient>
+<g id="body">
+  <path d="M-24 134 L-62 169" stroke="#3c2b21" stroke-width="9" stroke-linecap="round"/><path d="M-24 133 L-62 168" stroke="#a17c53" stroke-width="3"/><path d="M-20 127 L-34 140" stroke="#d1bd99" stroke-width="5"/><path d="M-28 123 L-17 133" stroke="#4c3727" stroke-width="3"/>
+  <path d="M-29 143 Q-41 142 -42 154 L-37 166 Q-25 169 -17 159 L-18 148 Z" fill="#8b6241" stroke="#3e2b20" stroke-width="3"/><path d="M-37 151 Q-28 155 -19 150" fill="none" stroke="#c59a6b" stroke-width="2"/>
+  <path d="M-24 109 Q-10 101 6 106 L20 114 L26 151 L17 171 L-28 166 L-35 128 Z" fill="url(#robe)" stroke="#09111b" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M-16 111 L1 129 L-6 151 L-19 163" fill="none" stroke="#b1b8b6" stroke-width="2" opacity=".6"/>
+  <path d="M4 109 L18 118 L11 133 L0 120 Z" fill="#8d2e2c" stroke="#4b1919" stroke-width="2"/><path d="M-2 110 L8 121 L2 131 L-9 116 Z" fill="#ad3e37" stroke="#5d2220" stroke-width="2"/>
+  <path d="M-24 153 Q-4 163 22 154 L17 171 L-28 166 Z" fill="#11151b" stroke="#080c11" stroke-width="2.5"/>
+  <path d="M-21 115 Q-37 119 -37 138 L-29 151 L-17 146 L-15 129 Z" fill="#1a3047" stroke="#0a1420" stroke-width="3"/>
+  <path d="M-34 145 L-18 148 L-15 155 L-32 155 Z" fill="#a43a35" stroke="#4b1919" stroke-width="2"/>
+  <path d="M-2 91 L17 91 L18 109 L2 111 Z" fill="#9f7960" stroke="#3d2b22" stroke-width="2"/>
+  <ellipse cx="13" cy="91" rx="18" ry="24" fill="#f3f0e7" stroke="#63584b" stroke-width="2.7"/>
+  <path d="M25 88 Q32 92 28 99" fill="none" stroke="#ded8cc" stroke-width="2"/>
+  <path d="M-63 76 Q-8 65 65 76 Q55 85 0 84 Q-48 85 -63 76 Z" fill="#886741" stroke="#3c3024" stroke-width="3.2"/>
+  <path d="M-39 75 Q-36 49 -5 43 Q27 43 40 73 Z" fill="url(#straw)" stroke="#403122" stroke-width="3"/>
+  <path d="M-30 67 Q0 54 32 67 M-38 74 Q1 62 45 74 M-54 77 Q0 72 56 78" fill="none" stroke="#d0b17b" stroke-width="2" opacity=".8"/>
+  <path d="M-8 45 Q0 57 8 74" fill="none" stroke="#4c3926" stroke-width="2" opacity=".7"/>
+  <path d="M-20 111 Q-4 103 13 112 L7 125 Q-9 119 -21 126 Z" fill="#79553b" stroke="#3b281e" stroke-width="2.5"/><path d="M-14 114 L-7 122 M-4 111 L4 120" stroke="#b9936a" stroke-width="2"/>
+  <path d="M-24 129 L-19 136 M-23 136 L-18 143" stroke="#c3b49b" stroke-width="1.8" opacity=".7"/>
+</g>
+<g id="shadow"><ellipse cx="-2" cy="222" rx="52" ry="5" fill="#11151a" opacity=".2"/></g>
+<g id="legs_idle">
+ <path d="M-17 151 C-28 169 -25 187 -23 202 L-14 213 L-1 213 L-8 198 L-4 171 L2 158 Z" fill="#17191d" stroke="#090d13" stroke-width="3"/>
+ <path d="M2 153 C-2 173 8 189 13 204 L22 215 L38 215 L30 201 L25 181 L23 157 Z" fill="#11151c" stroke="#080c11" stroke-width="3"/>
+ <path d="M-22 187 L-8 191 L-7 200 L-23 196 Z M10 189 L26 187 L30 197 L13 201 Z" fill="#c7bba5" stroke="#6b6258" stroke-width="2"/>
+ <path d="M-24 200 L-8 204 L-3 214 Q-15 221 -34 216 L-39 211 Z M18 201 L32 198 L48 210 L45 216 Q28 221 18 214 Z" fill="#75543c" stroke="#34251e" stroke-width="3"/>
+ <path d="M-35 212 L-5 215 M20 214 L48 214" stroke="#d1b58f" stroke-width="2.5"/>
+</g>
+<g id="legs_walk0">
+ <path d="M-16 151 C-30 168 -45 187 -49 204 L-42 213 L-27 214 L-31 204 L-18 188 L-1 163 Z" fill="#17191d" stroke="#090d13" stroke-width="3"/><path d="M4 153 C16 166 27 179 34 191 L49 205 L46 215 L30 216 L24 205 L10 194 L-4 166 Z" fill="#11151c" stroke="#080c11" stroke-width="3"/>
+ <path d="M-46 202 L-32 207 L-29 215 L-44 214 Z M34 199 L48 204 L51 214 L37 215 Z" fill="#c7bba5" stroke="#6b6258" stroke-width="2"/><path d="M-49 210 L-27 213 L-19 219 Q-34 225 -53 217 Z M38 210 L52 210 L60 217 Q47 223 35 218 Z" fill="#75543c" stroke="#34251e" stroke-width="3"/>
+</g>
+<g id="legs_walk1">
+ <path d="M-15 151 C-21 171 -18 188 -15 202 L-9 214 L5 214 L0 199 L3 176 L2 158 Z" fill="#17191d" stroke="#090d13" stroke-width="3"/><path d="M4 153 C8 170 8 187 8 203 L11 215 L25 215 L25 201 L22 182 L22 157 Z" fill="#11151c" stroke="#080c11" stroke-width="3"/>
+ <path d="M-16 190 L-2 191 L1 201 L-14 201 Z M8 190 L23 190 L26 200 L10 201 Z" fill="#c7bba5" stroke="#6b6258" stroke-width="2"/><path d="M-10 210 L7 211 L13 218 Q-1 224 -15 218 Z M10 210 L27 210 L34 218 Q19 224 8 218 Z" fill="#75543c" stroke="#34251e" stroke-width="3"/>
+</g>
+<g id="legs_walk2">
+ <path d="M-15 151 C0 166 17 184 22 202 L16 214 L2 214 L4 203 L-10 189 L-26 163 Z" fill="#17191d" stroke="#090d13" stroke-width="3"/><path d="M4 153 C-10 169 -26 188 -35 204 L-50 212 L-48 220 L-31 219 L-20 208 L-5 193 L18 164 Z" fill="#11151c" stroke="#080c11" stroke-width="3"/>
+ <path d="M11 199 L25 199 L29 210 L15 213 Z M-49 207 L-34 204 L-31 214 L-47 218 Z" fill="#c7bba5" stroke="#6b6258" stroke-width="2"/><path d="M3 210 L20 210 L30 218 Q14 225 -2 219 Z M-54 214 L-31 211 L-22 218 Q-39 226 -56 220 Z" fill="#75543c" stroke="#34251e" stroke-width="3"/>
+</g>
+<g id="legs_walk3">
+ <path d="M-16 151 C-17 169 -10 185 -4 200 L-1 214 L13 214 L10 198 L5 178 L2 157 Z" fill="#17191d" stroke="#090d13" stroke-width="3"/><path d="M4 153 C-1 173 -5 190 -12 204 L-15 215 L-1 218 L8 205 L17 188 L22 158 Z" fill="#11151c" stroke="#080c11" stroke-width="3"/>
+ <path d="M-4 193 L10 194 L14 204 L-1 205 Z M-14 201 L0 202 L1 212 L-14 213 Z" fill="#c7bba5" stroke="#6b6258" stroke-width="2"/><path d="M-3 211 L14 211 L20 219 Q4 225 -10 219 Z M-18 210 L-2 211 L3 219 Q-10 225 -25 218 Z" fill="#75543c" stroke="#34251e" stroke-width="3"/>
+</g>
+<g id="scarf_idle0"><path d="M-17 119 C-38 108 -49 110 -63 96 L-80 106 L-70 87 L-53 95 L-44 78 L-31 99 L-18 96 Z" fill="url(#scarf)" stroke="#35251d" stroke-width="3" stroke-linejoin="round"/><path d="M-58 99 L-65 104 L-60 91" stroke="#c09a6e" stroke-width="2"/></g>
+<g id="scarf_idle1"><path d="M-17 119 C-38 109 -48 104 -65 93 L-77 100 L-71 84 L-53 91 L-43 77 L-31 98 L-18 96 Z" fill="url(#scarf)" stroke="#35251d" stroke-width="3" stroke-linejoin="round"/><path d="M-58 99 L-65 104 L-60 91" stroke="#c09a6e" stroke-width="2"/></g>
+<g id="scarf_idle2"><path d="M-17 120 C-37 110 -54 115 -68 102 L-84 111 L-73 91 L-55 99 L-45 81 L-31 101 L-18 97 Z" fill="url(#scarf)" stroke="#35251d" stroke-width="3" stroke-linejoin="round"/><path d="M-58 99 L-65 104 L-60 91" stroke="#c09a6e" stroke-width="2"/></g>
+<g id="scarf_idle3"><path d="M-17 119 C-38 106 -48 112 -62 98 L-76 107 L-73 88 L-52 94 L-43 79 L-31 99 L-18 96 Z" fill="url(#scarf)" stroke="#35251d" stroke-width="3" stroke-linejoin="round"/><path d="M-58 99 L-65 104 L-60 91" stroke="#c09a6e" stroke-width="2"/></g>
+<g id="scarf_walk0"><path d="M-18 119 C-39 108 -59 101 -78 88 L-91 93 L-82 76 L-62 84 L-49 72 L-35 95 L-18 96 Z" fill="url(#scarf)" stroke="#35251d" stroke-width="3" stroke-linejoin="round"/></g>
+<g id="scarf_walk1"><path d="M-18 119 C-38 108 -55 105 -76 95 L-88 103 L-82 84 L-60 91 L-47 78 L-34 98 L-18 96 Z" fill="url(#scarf)" stroke="#35251d" stroke-width="3" stroke-linejoin="round"/></g>
+<g id="scarf_walk2"><path d="M-18 119 C-38 106 -60 98 -80 84 L-94 91 L-83 72 L-62 81 L-48 70 L-34 94 L-18 96 Z" fill="url(#scarf)" stroke="#35251d" stroke-width="3" stroke-linejoin="round"/></g>
+<g id="scarf_walk3"><path d="M-18 119 C-39 110 -57 106 -76 93 L-89 99 L-82 80 L-61 88 L-47 76 L-34 97 L-18 96 Z" fill="url(#scarf)" stroke="#35251d" stroke-width="3" stroke-linejoin="round"/></g>
+<g id="arm_idle"><path d="M12 116 Q25 119 28 134 L26 149 L16 151 L16 136 L5 128 Z" fill="url(#robe)" stroke="#090f19" stroke-width="3"/><path d="M17 146 l7 3 -3 8 -8 -3 Z" fill="#d6c8b3" stroke="#30251f" stroke-width="2"/></g>
+<g id="arm_walk0"><path d="M12 116 Q28 120 31 133 L42 142 L35 151 L22 142 L7 130 Z" fill="url(#robe)" stroke="#090f19" stroke-width="3"/><path d="M34 143 l8 3 -3 8 -8 -3 Z" fill="#d6c8b3" stroke="#30251f" stroke-width="2"/></g>
+<g id="arm_walk1"><path d="M12 116 Q24 121 20 137 L16 149 L6 147 L10 134 L4 127 Z" fill="url(#robe)" stroke="#090f19" stroke-width="3"/><path d="M8 145 l8 3 -3 8 -8 -3 Z" fill="#d6c8b3" stroke="#30251f" stroke-width="2"/></g>
+<g id="arm_walk2"><path d="M12 116 Q24 121 17 135 L6 145 L-2 138 L9 128 L5 124 Z" fill="url(#robe)" stroke="#090f19" stroke-width="3"/><path d="M-3 137 l8 3 -3 8 -8 -3 Z" fill="#d6c8b3" stroke="#30251f" stroke-width="2"/></g>
+<g id="arm_walk3"><path d="M12 116 Q27 121 30 137 L22 151 L12 147 L20 135 L5 128 Z" fill="url(#robe)" stroke="#090f19" stroke-width="3"/><path d="M17 146 l7 3 -3 8 -8 -3 Z" fill="#d6c8b3" stroke="#30251f" stroke-width="2"/></g>
+</defs>
+<!-- Row 1: idle loop, four small breathing/scarf variations. Row 2: walk loop. -->
+<g transform="translate(128 0)"><use xlink:href="#shadow"/><use xlink:href="#scarf_idle0"/><use xlink:href="#legs_idle"/><use xlink:href="#body"/><use xlink:href="#arm_idle"/></g>
+<g transform="translate(384 -1)"><use xlink:href="#shadow"/><use xlink:href="#scarf_idle1"/><use xlink:href="#legs_idle"/><g transform="translate(0 -1)"><use xlink:href="#body"/><use xlink:href="#arm_idle"/></g></g>
+<g transform="translate(640 0)"><use xlink:href="#shadow"/><use xlink:href="#scarf_idle2"/><use xlink:href="#legs_idle"/><use xlink:href="#body"/><use xlink:href="#arm_idle"/></g>
+<g transform="translate(896 1)"><use xlink:href="#shadow"/><use xlink:href="#scarf_idle3"/><use xlink:href="#legs_idle"/><g transform="translate(0 1)"><use xlink:href="#body"/><use xlink:href="#arm_idle"/></g></g>
+<g transform="translate(128 256)"><use xlink:href="#shadow"/><use xlink:href="#scarf_walk0"/><use xlink:href="#legs_walk0"/><use xlink:href="#body"/><use xlink:href="#arm_walk0"/></g>
+<g transform="translate(384 256)"><use xlink:href="#shadow"/><use xlink:href="#scarf_walk1"/><use xlink:href="#legs_walk1"/><use xlink:href="#body"/><use xlink:href="#arm_walk1"/></g>
+<g transform="translate(640 256)"><use xlink:href="#shadow"/><use xlink:href="#scarf_walk2"/><use xlink:href="#legs_walk2"/><use xlink:href="#body"/><use xlink:href="#arm_walk2"/></g>
+<g transform="translate(896 256)"><use xlink:href="#shadow"/><use xlink:href="#scarf_walk3"/><use xlink:href="#legs_walk3"/><use xlink:href="#body"/><use xlink:href="#arm_walk3"/></g>
+</svg>
