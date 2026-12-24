@@ -48,6 +48,8 @@ func receive_hit(hitbox: Area2D) -> void:
 		var attacker: Node = hitbox.get("source")
 		if bool(hitbox.get("grants_spirit")) and is_instance_valid(attacker) and attacker.has_method("gain_spirit"):
 			attacker.call("gain_spirit", 1)
+		if String(hitbox.get("attack_kind")) == "pogo" and is_instance_valid(attacker) and attacker.has_method("on_player_pogo_hit"):
+			attacker.call("on_player_pogo_hit")
 	else:
 		if target.has_method("receive_combat_hit"):
 			target.call("receive_combat_hit", hitbox)

@@ -29,6 +29,7 @@ See [SAKURACHO_ROUTE_GUIDE.md](SAKURACHO_ROUTE_GUIDE.md) for route controls and 
 | Move | A/D or arrows | Left stick |
 | Jump | Space | A |
 | Katana combo | J / left mouse | X |
+| Directional slash | W + J (up) / S + J in air (down) | Left stick + X |
 | Ground dodge | Shift | B |
 | Parry | K / right mouse | Y |
 | Heal | Q | RB |
@@ -53,9 +54,10 @@ The player starts with five discrete heart masks. Standard attacks remove one he
 
 ## Protagonist sprite prototype
 
-- `assets/characters/protagonist_idle_walk_atlas.svg` is a transparent 4×5 atlas: idle, walk, jump/rise, fall and landing each occupy one four-frame row.
-- The player visual router uses the atlas for grounded movement and airborne movement/landing. Combat, parry, dash, hurt and healing retain the existing procedural placeholder until their sprite sets are ready.
-- This is the first vector-authored animation prototype, not final approved production art.
+- `assets/characters/protagonist_idle_walk_atlas.svg` is a transparent 4×19 atlas containing 19 four-frame actions: idle, walk, jump, fall, land, three-step katana combo, upslash, downslash, dash, parry, focus heal, hurt, death, respawn, Wind Slash, Sky Cleave and shrine interaction.
+- The player visual router sends every currently implemented action through the atlas. The old procedural character visual remains disabled during normal play.
+- Directional slash: hold W / Up while attacking for an upslash; hold S / Down while airborne and attacking for a downward strike. A downward hit bounces the player upward (pogo).
+- This is a complete first-pass vector animation prototype for the current moveset, not final approved production art. Future traversal upgrades need their own gameplay and animation implementation.
 
 ## Temporary art notice
 

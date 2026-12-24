@@ -1,8 +1,6 @@
 extends Node2D
 
-## Routes grounded and airborne movement to the sprite atlas.
-## Combat and special actions keep the procedural fallback until their sprite sets exist.
-
+## Routes every implemented player action to an authored sprite animation.
 const LANDING_DURATION := 0.34
 
 @onready var sprite_animation: AnimatedSprite2D = $SpriteAnimation
@@ -10,12 +8,14 @@ const LANDING_DURATION := 0.34
 
 var _was_grounded: bool = true
 var _landing_timer: float = 0.0
+var _last_animation_key: String = ""
 
 
 func _ready() -> void:
 	var actor: Node = get_parent()
 	if actor != null and actor.has_method("is_on_floor"):
 		_was_grounded = bool(actor.call("is_on_floor"))
+	fallback_visual.visible = false
 
 
 func _process(delta: float) -> void:
@@ -31,34 +31,63 @@ func _process(delta: float) -> void:
 		_landing_timer = 0.0
 	_was_grounded = grounded
 
-	var special_pose: bool = (
-		bool(actor.get("attack_pose"))
-		or bool(actor.get("parry_active"))
-		or bool(actor.get("healing"))
-		or float(actor.get("_dash_timer")) > 0.0
-		or float(actor.get("_hurt_timer")) > 0.0
-	)
-	var use_sprite: bool = not special_pose
-	sprite_animation.visible = use_sprite
-	fallback_visual.visible = not use_sprite
-
-	if not use_sprite:
-		fallback_visual.queue_redraw()
-		return
-
-	var target_animation: StringName
-	if grounded:
-		if _landing_timer > 0.0:
-			_landing_timer = maxf(0.0, _landing_timer - delta)
-			target_animation = &"land" if _landing_timer > 0.0 else _ground_animation(velocity)
+	var target := &"idle"
+	var is_one_shot := false
+	if float(actor.get("_death_timer")) > 0.0:
+		target = &"death"
+		is_one_shot = true
+	elif float(actor.get("_respawn_timer")) > 0.0:
+		target = &"respawn"
+		is_one_shot = true
+	elif float(actor.get("_dash_timer")) > 0.0:
+		target = &"dash"
+		is_one_shot = true
+	elif float(actor.get("_hurt_timer")) > 0.0:
+		target = &"hurt"
+		is_one_shot = true
+	elif bool(actor.get("parry_active")):
+		target = &"parry"
+		is_one_shot = true
+	elif bool(actor.get("healing")):
+		target = &"heal"
+	elif float(actor.get("_skill_pose_timer")) > 0.0:
+		var skill_id := String(actor.get("_skill_animation_id"))
+		if skill_id == "wind_slash":
+			target = &"wind_slash"
+		elif skill_id == "sky_cleave":
+			target = &"sky_cleave"
 		else:
-			target_animation = _ground_animation(velocity)
+			target = &"slash_1"
+		is_one_shot = true
+	elif bool(actor.get("attack_pose")):
+		var direction := String(actor.get("attack_direction"))
+		if direction == "up":
+			target = &"slash_up"
+		elif direction == "down":
+			target = &"slash_down"
+		else:
+			target = StringName("slash_%d" % clampi(int(actor.get("attack_stage")), 1, 3))
+		is_one_shot = true
+	elif float(actor.get("_interact_timer")) > 0.0:
+		target = &"interact"
+		is_one_shot = true
+	elif grounded and _landing_timer > 0.0:
+		_landing_timer = maxf(0.0, _landing_timer - delta)
+		target = &"land"
+		is_one_shot = true
+	elif grounded:
+		target = &"walk" if absf(velocity.x) > 35.0 else &"idle"
 	else:
-		target_animation = &"jump" if velocity.y < -45.0 else &"fall"
+		target = &"jump" if velocity.y < -45.0 else &"fall"
+		is_one_shot = target == &"jump"
 
-	if sprite_animation.animation != target_animation:
-		sprite_animation.play(target_animation)
+	var action_token := ""
+	if is_one_shot:
+		action_token = ":" + str(int(actor.get("_animation_event_id")))
+	var animation_key := String(target) + action_token
+	if animation_key != _last_animation_key:
+		sprite_animation.play(target)
+		_last_animation_key = animation_key
 
-
-func _ground_animation(velocity: Vector2) -> StringName:
-	return &"walk" if absf(velocity.x) > 35.0 else &"idle"
+	sprite_animation.visible = true
+	fallback_visual.visible = false

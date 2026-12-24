@@ -28,6 +28,7 @@ const COMBAT_HURTBOX_SCRIPT = preload("res://scripts/combat/combat_hurtbox.gd")
 var health: int = 5
 var facing: float = 1.0
 var attack_stage: int = 0
+var attack_direction: StringName = &"horizontal"
 var attack_pose: bool = false
 var parry_active: bool = false
 var healing: bool = false
@@ -50,6 +51,10 @@ var _attack_damage: int = 0
 var _attack_hit_applied: bool = false
 var _skill_active_timer: float = 0.0
 var _skill_pose_timer: float = 0.0
+var _skill_animation_id: StringName = &""
+var _respawn_timer: float = 0.0
+var _interact_timer: float = 0.0
+var _animation_event_id: int = 0
 var _heal_timer: float = 0.0
 var _hurt_timer: float = 0.0
 var _death_timer: float = 0.0
@@ -97,6 +102,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if Input.is_action_just_pressed("interact"):
+		_interact_timer = 0.42
+		_animation_event_id += 1
 		interact_requested.emit()
 	if Input.is_action_just_pressed("jump"):
 		_jump_buffer_timer = JUMP_BUFFER_TIME
@@ -168,6 +175,10 @@ func _tick_timers(delta: float) -> void:
 	_attack_timer = maxf(0.0, _attack_timer - delta)
 	_hurt_timer = maxf(0.0, _hurt_timer - delta)
 	_skill_pose_timer = maxf(0.0, _skill_pose_timer - delta)
+	_respawn_timer = maxf(0.0, _respawn_timer - delta)
+	_interact_timer = maxf(0.0, _interact_timer - delta)
+	if _skill_pose_timer <= 0.0:
+		_skill_animation_id = &""
 	skill_system.call("tick_cooldowns", delta)
 	invulnerable = _hurt_timer > 0.0 or _dash_timer > 0.0 or _parry_timer > 0.0
 
@@ -211,20 +222,52 @@ func _start_attack() -> void:
 	_combo_window_timer = 0.68
 	_attack_damage = damages[stage_index]
 	_attack_hit_applied = false
+	var vertical_input: float = Input.get_axis("move_up", "move_down")
+	if vertical_input < -0.42:
+		attack_direction = &"up"
+	elif vertical_input > 0.42 and not is_on_floor():
+		attack_direction = &"down"
+	else:
+		attack_direction = &"horizontal"
 	attack_pose = true
+	_animation_event_id += 1
 
 
 func _activate_sword_hitbox() -> void:
-	var sizes: Array[Vector2] = [Vector2(130.0, 82.0), Vector2(150.0, 90.0), Vector2(184.0, 104.0)]
-	var offsets: Array[float] = [65.0, 75.0, 92.0]
-	var index: int = clampi(attack_stage - 1, 0, 2)
-	_sword_hitbox.call("set_geometry", sizes[index], Vector2(facing * offsets[index], -8.0))
+	var box_size := Vector2(130.0, 82.0)
+	var box_offset := Vector2(facing * 65.0, -8.0)
+	var knockback := Vector2(facing * 220.0, -135.0)
+	var attack_kind := "melee"
+	match attack_direction:
+		&"up":
+			box_size = Vector2(96.0, 168.0)
+			box_offset = Vector2(facing * 8.0, -88.0)
+			knockback = Vector2(facing * 65.0, -320.0)
+		&"down":
+			box_size = Vector2(112.0, 166.0)
+			box_offset = Vector2(8.0, 112.0)
+			knockback = Vector2(facing * 55.0, 360.0)
+			attack_kind = "pogo"
+		_:
+			var sizes: Array[Vector2] = [Vector2(130.0, 82.0), Vector2(150.0, 90.0), Vector2(184.0, 104.0)]
+			var offsets: Array[float] = [65.0, 75.0, 92.0]
+			var index: int = clampi(attack_stage - 1, 0, 2)
+			box_size = sizes[index]
+			box_offset = Vector2(facing * offsets[index], -8.0)
+	_sword_hitbox.call("set_geometry", box_size, box_offset)
 	_sword_hitbox.call(
-		"activate", _attack_damage, self, Vector2(facing * 220.0, -135.0),
-		"武士刀連擊・第%d段" % attack_stage, "melee", true
+		"activate", _attack_damage, self, knockback,
+		"武士刀連擊・第%d段" % attack_stage, attack_kind, true
 	)
 	_attack_active_timer = _attack_active_duration
 	_attack_hit_applied = true
+
+
+func on_player_pogo_hit() -> void:
+	## A downward strike bounces the protagonist upward on target contact.
+	velocity.y = -520.0
+	_jump_buffer_timer = 0.0
+	_coyote_timer = 0.0
 
 
 func _start_skill(slot: int) -> void:
@@ -247,6 +290,8 @@ func _start_skill(slot: int) -> void:
 	)
 	_skill_active_timer = duration
 	_skill_pose_timer = duration + 0.12
+	_skill_animation_id = StringName(String(skill.get("id", "")))
+	_animation_event_id += 1
 	_attack_timer = maxf(_attack_timer, _skill_pose_timer)
 	attack_pose = true
 	skill_performed.emit(display_name)
@@ -255,6 +300,7 @@ func _start_skill(slot: int) -> void:
 func _start_dash(move_input: float) -> void:
 	_dash_direction = signf(move_input) if absf(move_input) > 0.12 else facing
 	_dash_timer = DASH_DURATION
+	_animation_event_id += 1
 	_dash_cooldown_timer = DASH_COOLDOWN
 	_attack_timer = 0.0
 	_attack_hit_delay = 0.0
@@ -269,6 +315,7 @@ func _start_parry() -> void:
 	if _parry_cooldown_timer > 0.0 or healing or _death_timer > 0.0:
 		return
 	_parry_timer = PARRY_WINDOW
+	_animation_event_id += 1
 	_parry_cooldown_timer = PARRY_COOLDOWN
 	parry_active = true
 
@@ -277,6 +324,7 @@ func _start_heal() -> void:
 	if int(skill_system.call("get_spirit_charges")) <= 0 or health >= maximum_health or healing or _death_timer > 0.0:
 		return
 	healing = true
+	_animation_event_id += 1
 	_heal_timer = 0.72
 	_attack_timer = 0.0
 	_attack_hit_delay = 0.0
@@ -337,6 +385,7 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO) -> void:
 	_skill_hitbox.call("deactivate")
 	health = maxi(0, health - amount)
 	_hurt_timer = 0.68
+	_animation_event_id += 1
 	velocity += knockback
 	health_changed.emit(health, maximum_health)
 	if health <= 0:
@@ -382,6 +431,8 @@ func reset_for_test(point: Vector2) -> void:
 	health = maximum_health
 	skill_system.call("refill_spirit")
 	_death_timer = 0.0
+	_respawn_timer = 0.0
+	_interact_timer = 0.0
 	_hurt_timer = 0.9
 	_dash_timer = 0.0
 	_dash_cooldown_timer = 0.0
@@ -407,6 +458,8 @@ func reset_for_test(point: Vector2) -> void:
 
 func _respawn() -> void:
 	_death_timer = 0.0
+	_respawn_timer = 0.66
+	_animation_event_id += 1
 	global_position = _respawn_point
 	velocity = Vector2.ZERO
 	health = maximum_health
