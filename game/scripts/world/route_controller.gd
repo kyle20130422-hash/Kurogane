@@ -3,6 +3,7 @@ extends Node2D
 ## First playable Sakuracho route. Room IDs and links follow WORLD_ATLAS.md.
 
 const INPUT_SETUP = preload("res://scripts/systems/input_setup.gd")
+const KEYBINDING_MENU_SCRIPT = preload("res://scripts/ui/keybinding_menu.gd")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/chaos_ronin.tscn")
 const SHRINE_SCENE: PackedScene = preload("res://scenes/world/rest_shrine.tscn")
@@ -35,6 +36,8 @@ var _status_timer: float = 0.0
 
 func _ready() -> void:
 	INPUT_SETUP.ensure_defaults()
+	INPUT_SETUP.apply_saved_bindings()
+	add_child(KEYBINDING_MENU_SCRIPT.new())
 	get_tree().root.title = "KUROGANE — 黒鉄"
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	SaveGame.initialize_if_needed("SK-01", DEFAULT_SPAWN)

@@ -1,7 +1,14 @@
 extends RefCounted
 class_name KuroganeInputSetup
 
-## Runtime input defaults shared by keyboard and controller.
+## Runtime input defaults, persistent keyboard / mouse remapping and controller defaults.
+
+const BINDING_SAVE_PATH: String = "user://kurogane_input_bindings.json"
+const CUSTOMIZABLE_ACTIONS: Array[StringName] = [
+	&"move_left", &"move_right", &"move_up", &"move_down",
+	&"jump", &"attack", &"dodge", &"parry", &"heal",
+	&"skill_primary", &"skill_secondary", &"interact"
+]
 
 static func ensure_defaults() -> void:
 	_bind_key("move_left", KEY_A)
@@ -77,3 +84,161 @@ static func _bind_axis(action: StringName, axis: int, value: float) -> void:
 	event.axis_value = value
 	if not InputMap.action_has_event(action, event):
 		InputMap.action_add_event(action, event)
+
+
+static func apply_saved_bindings() -> void:
+	if not FileAccess.file_exists(BINDING_SAVE_PATH):
+		return
+	var file := FileAccess.open(BINDING_SAVE_PATH, FileAccess.READ)
+	if file == null:
+		push_warning("KUROGANE control settings could not be opened.")
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not (parsed is Dictionary):
+		push_warning("KUROGANE control settings are invalid; defaults will be used.")
+		return
+	for action in CUSTOMIZABLE_ACTIONS:
+		var action_key := String(action)
+		if not parsed.has(action_key):
+			continue
+		_erase_keyboard_mouse_events(action)
+		var entries: Variant = parsed.get(action_key, [])
+		if not (entries is Array):
+			continue
+		for entry in entries:
+			if not (entry is Dictionary):
+				continue
+			var kind := String(entry.get("type", ""))
+			var code := int(entry.get("code", 0))
+			if kind == "key" and code > 0:
+				var key_event := InputEventKey.new()
+				key_event.physical_keycode = code
+				InputMap.action_add_event(action, key_event)
+			elif kind == "mouse" and _is_supported_mouse_button(code):
+				var mouse_event := InputEventMouseButton.new()
+				mouse_event.button_index = code
+				InputMap.action_add_event(action, mouse_event)
+
+
+static func set_custom_binding(action: StringName, event: InputEvent) -> bool:
+	if not CUSTOMIZABLE_ACTIONS.has(action) or event == null:
+		return false
+	var new_event: InputEvent
+	if event is InputEventKey:
+		var source_key := event as InputEventKey
+		var code := source_key.physical_keycode
+		if code == KEY_NONE:
+			code = source_key.keycode
+		if code == KEY_NONE:
+			return false
+		var key_event := InputEventKey.new()
+		key_event.physical_keycode = code
+		new_event = key_event
+	elif event is InputEventMouseButton:
+		var source_mouse := event as InputEventMouseButton
+		if not _is_supported_mouse_button(source_mouse.button_index):
+			return false
+		var mouse_event := InputEventMouseButton.new()
+		mouse_event.button_index = source_mouse.button_index
+		new_event = mouse_event
+	else:
+		return false
+
+	# New bindings win conflicts; the same key cannot trigger two configurable actions.
+	for candidate in CUSTOMIZABLE_ACTIONS:
+		for existing in InputMap.action_get_events(candidate):
+			if candidate == action or _same_keyboard_mouse_event(existing, new_event):
+				if existing is InputEventKey or existing is InputEventMouseButton:
+					InputMap.action_erase_event(candidate, existing)
+	InputMap.action_add_event(action, new_event)
+	return save_current_bindings()
+
+
+static func restore_default_bindings() -> void:
+	for action in CUSTOMIZABLE_ACTIONS:
+		_erase_keyboard_mouse_events(action)
+	ensure_defaults()
+	save_current_bindings()
+
+
+static func save_current_bindings() -> bool:
+	var payload: Dictionary = {}
+	for action in CUSTOMIZABLE_ACTIONS:
+		var entries: Array[Dictionary] = []
+		for event in InputMap.action_get_events(action):
+			if event is InputEventKey:
+				var key_event := event as InputEventKey
+				var code := int(key_event.physical_keycode)
+				if code == KEY_NONE:
+					code = int(key_event.keycode)
+				if code != KEY_NONE:
+					entries.append({"type": "key", "code": code})
+			elif event is InputEventMouseButton:
+				var mouse_event := event as InputEventMouseButton
+				if _is_supported_mouse_button(mouse_event.button_index):
+					entries.append({"type": "mouse", "code": int(mouse_event.button_index)})
+		payload[String(action)] = entries
+	var file := FileAccess.open(BINDING_SAVE_PATH, FileAccess.WRITE)
+	if file == null:
+		push_error("KUROGANE control settings could not be saved: %s" % error_string(FileAccess.get_open_error()))
+		return false
+	file.store_string(JSON.stringify(payload, "\t"))
+	file.close()
+	return true
+
+
+static func get_keyboard_mouse_display(action: StringName) -> String:
+	if not InputMap.has_action(action):
+		return "未設定"
+	var labels: Array[String] = []
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			var key_event := event as InputEventKey
+			var code := key_event.physical_keycode if key_event.physical_keycode != KEY_NONE else key_event.keycode
+			var key_name := OS.get_keycode_string(code)
+			if key_name.is_empty():
+				key_name = "按鍵 %d" % int(code)
+			if not labels.has(key_name):
+				labels.append(key_name)
+		elif event is InputEventMouseButton:
+			var mouse_name := _mouse_button_name((event as InputEventMouseButton).button_index)
+			if not labels.has(mouse_name):
+				labels.append(mouse_name)
+	return " / ".join(labels) if not labels.is_empty() else "未設定"
+
+
+static func _erase_keyboard_mouse_events(action: StringName) -> void:
+	if not InputMap.has_action(action):
+		return
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey or event is InputEventMouseButton:
+			InputMap.action_erase_event(action, event)
+
+
+static func _same_keyboard_mouse_event(first: InputEvent, second: InputEvent) -> bool:
+	if first is InputEventKey and second is InputEventKey:
+		var a := first as InputEventKey
+		var b := second as InputEventKey
+		var a_code := a.physical_keycode if a.physical_keycode != KEY_NONE else a.keycode
+		var b_code := b.physical_keycode if b.physical_keycode != KEY_NONE else b.keycode
+		return a_code == b_code
+	if first is InputEventMouseButton and second is InputEventMouseButton:
+		return (first as InputEventMouseButton).button_index == (second as InputEventMouseButton).button_index
+	return false
+
+
+static func _is_supported_mouse_button(button: int) -> bool:
+	return button == MOUSE_BUTTON_LEFT or button == MOUSE_BUTTON_RIGHT or button == MOUSE_BUTTON_MIDDLE
+
+
+static func _mouse_button_name(button: int) -> String:
+	match button:
+		MOUSE_BUTTON_LEFT:
+			return "滑鼠左鍵"
+		MOUSE_BUTTON_RIGHT:
+			return "滑鼠右鍵"
+		MOUSE_BUTTON_MIDDLE:
+			return "滑鼠中鍵"
+		_:
+			return "滑鼠按鍵 %d" % button

@@ -68,3 +68,8 @@ The player, Chaos Ronin, Bosses, shrine and environment currently use code-drawn
 Code is committed to GitHub; automated Godot 4.8 import, main-scene smoke test and Windows export must pass before this milestone is called build-verified. A successful automated build is not a substitute for human visual and gameplay review.
 
 The creator does not need to learn GDScript or manually create nodes. Development agents handle scenes, scripts, configuration, asset integration and builds. The root-level `index.html` is a separate browser prototype and is not the final Steam product.
+
+
+## 自訂按鍵
+
+遊戲畫面右上角有「按鍵設定」按鈕，可在遊玩時暫停並重新指定移動、跳躍、攻擊、閃避、彈刀、治療、秘技和互動操作。支援鍵盤以及滑鼠左鍵、右鍵、中鍵。重複綁定時，舊操作會自動解除；控制器映射保持不變。設定會保存至 \`user://kurogane_input_bindings.json\`，也可以一鍵恢復預設。
