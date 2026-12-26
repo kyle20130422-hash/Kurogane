@@ -6,6 +6,17 @@ signal spirit_changed(current: int, maximum: int)
 signal skills_changed
 signal skill_used(skill_id: String, display_name: String)
 
+const TRAVERSAL_ABILITY_CATALOG: Dictionary = {
+	"double_jump": {
+		"display_name": "浮葉步",
+		"description": "在空中額外跳躍一次。"
+	},
+	"air_dash": {
+		"display_name": "月影步",
+		"description": "在空中施展一次快速突進；落地或成功下劈可重新蓄勢。"
+	}
+}
+
 const SKILL_CATALOG: Dictionary = {
 	"wind_slash": {
 		"display_name": "風切",
@@ -29,6 +40,7 @@ const SKILL_CATALOG: Dictionary = {
 var spirit_charges: int = 3
 var unlocked_skill_ids: Array[String] = ["wind_slash", "sky_cleave"]
 var equipped_skill_ids: Array[String] = ["wind_slash", "sky_cleave"]
+var unlocked_traversal_ability_ids: Array[String] = []
 var _cooldowns: Dictionary = {}
 
 
@@ -82,6 +94,29 @@ func equip_skill(slot: int, skill_id: String) -> bool:
 
 
 
+func unlock_traversal_ability(ability_id: String) -> bool:
+	if not TRAVERSAL_ABILITY_CATALOG.has(ability_id):
+		return false
+	if unlocked_traversal_ability_ids.has(ability_id):
+		return false
+	unlocked_traversal_ability_ids.append(ability_id)
+	skills_changed.emit()
+	_persist_skill_state()
+	return true
+
+
+func has_traversal_ability(ability_id: String) -> bool:
+	return unlocked_traversal_ability_ids.has(ability_id)
+
+
+func get_traversal_ability_display() -> String:
+	var names: Array[String] = []
+	for ability_id in ["double_jump", "air_dash"]:
+		if unlocked_traversal_ability_ids.has(ability_id):
+			names.append(String(TRAVERSAL_ABILITY_CATALOG[ability_id]["display_name"]))
+	return "／".join(names) if not names.is_empty() else "尚未取得"
+
+
 func load_save_data(save_data: Dictionary) -> void:
 	if save_data.is_empty():
 		return
@@ -101,13 +136,22 @@ func load_save_data(save_data: Dictionary) -> void:
 			var skill_id := String(raw_equipped[slot])
 			if SKILL_CATALOG.has(skill_id) and unlocked_skill_ids.has(skill_id):
 				equipped_skill_ids[slot] = skill_id
+	var loaded_traversal: Array[String] = []
+	var raw_traversal: Variant = save_data.get("unlocked_traversal_ability_ids", [])
+	if raw_traversal is Array:
+		for raw_id in raw_traversal:
+			var ability_id := String(raw_id)
+			if TRAVERSAL_ABILITY_CATALOG.has(ability_id) and not loaded_traversal.has(ability_id):
+				loaded_traversal.append(ability_id)
+	unlocked_traversal_ability_ids = loaded_traversal
 	skills_changed.emit()
 
 
 func get_save_data() -> Dictionary:
 	return {
 		"unlocked_skill_ids": unlocked_skill_ids.duplicate(),
-		"equipped_skill_ids": equipped_skill_ids.duplicate()
+		"equipped_skill_ids": equipped_skill_ids.duplicate(),
+		"unlocked_traversal_ability_ids": unlocked_traversal_ability_ids.duplicate()
 	}
 
 

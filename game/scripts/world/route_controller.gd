@@ -8,6 +8,7 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/chaos_ronin.tscn")
 const SHRINE_SCENE: PackedScene = preload("res://scenes/world/rest_shrine.tscn")
 const ROOM_SCRIPT = preload("res://scripts/world/sakuracho_room.gd")
+const TRAVERSAL_PICKUP_SCRIPT = preload("res://scripts/world/traversal_ability_pickup.gd")
 
 const ROOM_NAMES: Dictionary = {
 	"SK-01": "枯橋入口",
@@ -110,10 +111,33 @@ func _spawn_room_contents() -> void:
 		actors.add_child(active_enemy)
 		active_enemy.global_position = Vector2(1250.0, 850.0)
 		active_enemy.connect("defeated", Callable(self, "_on_enemy_defeated"))
+	if current_room_id == "SK-02":
+		_spawn_traversal_pickup("double_jump", "浮葉步", Vector2(900.0, 668.0))
 	if current_room_id == "SK-03":
 		active_shrine = SHRINE_SCENE.instantiate() as Node2D
 		active_room.add_child(active_shrine)
 		active_shrine.position = Vector2(470.0, 850.0)
+		_spawn_traversal_pickup("air_dash", "月影步", Vector2(1320.0, 610.0))
+
+
+func _spawn_traversal_pickup(ability_id: String, ability_name: String, local_position: Vector2) -> void:
+	if not is_instance_valid(player) or not is_instance_valid(active_room):
+		return
+	var skill_component: Node = player.get_node("SkillSystem")
+	if bool(skill_component.call("has_traversal_ability", ability_id)):
+		return
+	var pickup := TRAVERSAL_PICKUP_SCRIPT.new() as Area2D
+	pickup.call("configure", ability_id, ability_name)
+	pickup.connect("collected", Callable(self, "_on_traversal_ability_collected"))
+	active_room.add_child(pickup)
+	pickup.position = local_position
+
+
+func _on_traversal_ability_collected(ability_id: String, ability_name: String) -> void:
+	var action_hint := "在空中再次按下跳躍，可額外跳一次。"
+	if ability_id == "air_dash":
+		action_hint = "在空中按下閃避，可向面向方向突進；落地或下劈命中可重新蓄勢。"
+	_set_status("取得探索能力「%s」！%s" % [ability_name, action_hint], 5.0)
 
 
 func _on_room_exit_requested(target_room_id: String, direction: String) -> void:
@@ -202,9 +226,12 @@ func _refresh_hud() -> void:
 	if not is_instance_valid(player):
 		return
 	hearts.call("set_health", int(player.get("health")), int(player.get("maximum_health")))
-	spirit_label.text = "靈息　%d / %d　｜　F 風切　G 破雲斬　Q 治療" % [
+	var skill_component: Node = player.get_node("SkillSystem")
+	var ability_display := String(skill_component.call("get_traversal_ability_display"))
+	spirit_label.text = "靈息　%d / %d　｜　F 風切　G 破雲斬　Q 治療　｜　探索：%s" % [
 		int(player.call("get_spirit_charges")),
-		int(player.call("get_maximum_spirit_charges"))
+		int(player.call("get_maximum_spirit_charges")),
+		ability_display
 	]
 	var checkpoint: Dictionary = SaveGame.get_checkpoint()
 	var checkpoint_room := String(checkpoint.get("room_id", "SK-01"))

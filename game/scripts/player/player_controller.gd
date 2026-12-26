@@ -39,6 +39,9 @@ var _jump_buffer_timer: float = 0.0
 var _dash_timer: float = 0.0
 var _dash_cooldown_timer: float = 0.0
 var _dash_direction: float = 1.0
+var _dash_is_airborne: bool = false
+var _air_dash_available: bool = true
+var _air_jump_used: bool = false
 var _parry_timer: float = 0.0
 var _parry_cooldown_timer: float = 0.0
 var _attack_timer: float = 0.0
@@ -51,6 +54,7 @@ var _attack_damage: int = 0
 var _attack_hit_applied: bool = false
 var _skill_active_timer: float = 0.0
 var _skill_pose_timer: float = 0.0
+var _air_jump_animation_timer: float = 0.0
 var _skill_animation_id: StringName = &""
 var _respawn_timer: float = 0.0
 var _interact_timer: float = 0.0
@@ -123,6 +127,8 @@ func _physics_process(delta: float) -> void:
 		facing = signf(move_input)
 	if is_on_floor():
 		_coyote_timer = COYOTE_TIME
+		_air_jump_used = false
+		_air_dash_available = true
 	else:
 		_coyote_timer = maxf(0.0, _coyote_timer - delta)
 
@@ -131,11 +137,27 @@ func _physics_process(delta: float) -> void:
 		velocity.x = _dash_direction * DASH_SPEED
 		velocity.y = 0.0
 		move_and_slide()
+		if _dash_timer <= 0.0:
+			_dash_is_airborne = false
 		_update_visual()
 		return
 
 	if Input.is_action_just_pressed("dodge") and is_on_floor() and _dash_cooldown_timer <= 0.0 and not healing:
-		_start_dash(move_input)
+		_start_dash(move_input, false)
+		velocity.x = _dash_direction * DASH_SPEED
+		velocity.y = 0.0
+		move_and_slide()
+		_update_visual()
+		return
+	elif (
+		Input.is_action_just_pressed("dodge")
+		and not is_on_floor()
+		and _dash_cooldown_timer <= 0.0
+		and _air_dash_available
+		and not healing
+		and bool(skill_system.call("has_traversal_ability", "air_dash"))
+	):
+		_start_dash(move_input, true)
 		velocity.x = _dash_direction * DASH_SPEED
 		velocity.y = 0.0
 		move_and_slide()
@@ -146,6 +168,18 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_VELOCITY
 		_coyote_timer = 0.0
 		_jump_buffer_timer = 0.0
+	elif (
+		_jump_buffer_timer > 0.0
+		and not is_on_floor()
+		and not healing
+		and not _air_jump_used
+		and bool(skill_system.call("has_traversal_ability", "double_jump"))
+	):
+		velocity.y = JUMP_VELOCITY * 0.92
+		_air_jump_used = true
+		_air_jump_animation_timer = 0.34
+		_jump_buffer_timer = 0.0
+		_animation_event_id += 1
 	elif not is_on_floor():
 		velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL_SPEED)
 	if not Input.is_action_pressed("jump") and velocity.y < -180.0:
@@ -175,6 +209,7 @@ func _tick_timers(delta: float) -> void:
 	_attack_timer = maxf(0.0, _attack_timer - delta)
 	_hurt_timer = maxf(0.0, _hurt_timer - delta)
 	_skill_pose_timer = maxf(0.0, _skill_pose_timer - delta)
+	_air_jump_animation_timer = maxf(0.0, _air_jump_animation_timer - delta)
 	_respawn_timer = maxf(0.0, _respawn_timer - delta)
 	_interact_timer = maxf(0.0, _interact_timer - delta)
 	if _skill_pose_timer <= 0.0:
@@ -264,10 +299,11 @@ func _activate_sword_hitbox() -> void:
 
 
 func on_player_pogo_hit() -> void:
-	## A downward strike bounces the protagonist upward on target contact.
+	## A downward strike bounces the protagonist upward and restores aerial dash.
 	velocity.y = -520.0
 	_jump_buffer_timer = 0.0
 	_coyote_timer = 0.0
+	_air_dash_available = true
 
 
 func _start_skill(slot: int) -> void:
@@ -297,8 +333,11 @@ func _start_skill(slot: int) -> void:
 	skill_performed.emit(display_name)
 
 
-func _start_dash(move_input: float) -> void:
+func _start_dash(move_input: float, airborne: bool = false) -> void:
 	_dash_direction = signf(move_input) if absf(move_input) > 0.12 else facing
+	_dash_is_airborne = airborne
+	if airborne:
+		_air_dash_available = false
 	_dash_timer = DASH_DURATION
 	_animation_event_id += 1
 	_dash_cooldown_timer = DASH_COOLDOWN
@@ -435,6 +474,10 @@ func reset_for_test(point: Vector2) -> void:
 	_interact_timer = 0.0
 	_hurt_timer = 0.9
 	_dash_timer = 0.0
+	_dash_is_airborne = false
+	_air_dash_available = true
+	_air_jump_used = false
+	_air_jump_animation_timer = 0.0
 	_dash_cooldown_timer = 0.0
 	_parry_timer = 0.0
 	_parry_cooldown_timer = 0.0
@@ -459,6 +502,10 @@ func reset_for_test(point: Vector2) -> void:
 func _respawn() -> void:
 	_death_timer = 0.0
 	_respawn_timer = 0.66
+	_dash_is_airborne = false
+	_air_dash_available = true
+	_air_jump_used = false
+	_air_jump_animation_timer = 0.0
 	_animation_event_id += 1
 	global_position = _respawn_point
 	velocity = Vector2.ZERO

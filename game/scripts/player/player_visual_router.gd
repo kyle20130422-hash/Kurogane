@@ -40,13 +40,16 @@ func _process(delta: float) -> void:
 		target = &"respawn"
 		is_one_shot = true
 	elif float(actor.get("_dash_timer")) > 0.0:
-		target = &"dash"
+		target = &"air_dash" if bool(actor.get("_dash_is_airborne")) else &"dash"
 		is_one_shot = true
 	elif float(actor.get("_hurt_timer")) > 0.0:
 		target = &"hurt"
 		is_one_shot = true
 	elif bool(actor.get("parry_active")):
 		target = &"parry"
+		is_one_shot = true
+	elif float(actor.get("_air_jump_animation_timer")) > 0.0:
+		target = &"double_jump"
 		is_one_shot = true
 	elif bool(actor.get("healing")):
 		target = &"heal"

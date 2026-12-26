@@ -29,6 +29,8 @@ func _ready() -> void:
 	_add_animation(frames, "wind_slash", 16, 13.3, false)
 	_add_animation(frames, "sky_cleave", 17, 13.3, false)
 	_add_animation(frames, "interact", 18, 9.0, false)
+	_add_animation(frames, "double_jump", 19, 12.0, false)
+	_add_animation(frames, "air_dash", 20, 25.0, false)
 	sprite_frames = frames
 	centered = true
 	animation = "idle"

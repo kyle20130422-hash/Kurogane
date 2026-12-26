@@ -27,10 +27,10 @@ See [SAKURACHO_ROUTE_GUIDE.md](SAKURACHO_ROUTE_GUIDE.md) for route controls and 
 | Action | Keyboard / mouse | Controller |
 |---|---|---|
 | Move | A/D or arrows | Left stick |
-| Jump | Space | A |
+| Jump / unlocked double jump | Space | A |
 | Katana combo | J / left mouse | X |
 | Directional slash | W + J (up) / S + J in air (down) | Left stick + X |
-| Ground dodge | Shift | B |
+| Ground dodge / unlocked air dash | Shift | B |
 | Parry | K / right mouse | Y |
 | Heal | Q | RB |
 | Wind Slash | F | LB |
@@ -47,6 +47,12 @@ Boss selection (1/2/3) and encounter reset (R) are available only in the preserv
 - Two active techniques are enabled for testing: Wind Slash and Sky Cleave. Each consumes one spirit charge and has its own cooldown.
 - Successful sword hits and parries restore spirit. Healing also consumes one spirit charge and restores one heart after its cast time.
 - The skill component supports unlockable techniques and two equip slots. Unlocked and equipped IDs are saved when changed; the player-facing skill selection menu remains future work.
+
+## Traversal abilities
+
+- **浮葉步 — Double jump:** found on the elevated platform in SK-02. Press the jump button again while airborne to perform one additional jump. It refreshes on landing.
+- **月影步 — Air dash:** found high in SK-03; use the double jump to reach it. Press the dodge button while airborne to dash horizontally. It refreshes on landing and after a successful downward pogo hit.
+- Both abilities are saved in the existing skill progression and survive death and game restarts. They use the already-remappable Jump and Dodge actions, so no extra key binding is required.
 
 ## Player health
 
@@ -73,3 +79,6 @@ The creator does not need to learn GDScript or manually create nodes. Developmen
 ## 自訂按鍵
 
 遊戲畫面右上角有「按鍵設定」按鈕，可在遊玩時暫停並重新指定移動、跳躍、攻擊、閃避、彈刀、治療、秘技和互動操作。支援鍵盤以及滑鼠左鍵、右鍵、中鍵。重複綁定時，舊操作會自動解除；控制器映射保持不變。設定會保存至 \`user://kurogane_input_bindings.json\`，也可以一鍵恢復預設。
+
+
+The traversal ability implementations and the two first-route collectible relics are prototypes. Their placement, animation timing and reachability still require human playtesting.
