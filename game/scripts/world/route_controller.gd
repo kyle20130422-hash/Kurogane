@@ -117,7 +117,7 @@ func _spawn_room_contents() -> void:
 		active_shrine = SHRINE_SCENE.instantiate() as Node2D
 		active_room.add_child(active_shrine)
 		active_shrine.position = Vector2(470.0, 850.0)
-		_spawn_traversal_pickup("air_dash", "月影步", Vector2(1320.0, 610.0))
+		_spawn_traversal_pickup("air_dash", "月影步", Vector2(1320.0, 430.0))
 
 
 func _spawn_traversal_pickup(ability_id: String, ability_name: String, local_position: Vector2) -> void:
